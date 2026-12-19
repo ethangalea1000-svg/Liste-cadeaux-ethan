@@ -168,6 +168,18 @@ main.unlocked>.foot{margin-top:24px}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.hydra-world-section{margin-top:24px}.hydra-world-card{background:#fff!important;color:#151827!important;overflow:hidden}.hydra-world-card>.birthday-actions:first-child{background:#17192a;color:#fff;margin:-20px -20px 0;padding:20px;border-radius:18px 18px 0 0}.hydra-world-card>.birthday-actions:first-child h2{color:#fff!important}.hydra-world-card>.birthday-actions:first-child .hydra-kicker{color:#fff!important}.hydra-world-card h2{color:#151827}.hydra-kicker{font-size:11px;letter-spacing:.18em;font-weight:900;opacity:.78}.hydra-world-card .form-note{color:#d7d9e8}.hydra-world-card .birthday-item{background:#fff!important;color:#151827!important;border-color:#dfe2ef}.hydra-world-card .birthday-item *{color:#151827!important;text-shadow:none!important}.hydra-world-card .birthday-item .form-note{color:#6b7280!important}.hydra-world-card>details>summary,.hydra-world-card>details>summary *{color:#151827!important}.hydra-world-card .hydra-panel{color:#151827!important}.hydra-world-card .hydra-panel *{color:#151827!important}.hydra-decoration-card,.hydra-decoration-card *{color:#151827!important}.hydra-decoration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.hydra-decoration-card{background:linear-gradient(180deg,#fff,#f8f9fd);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--text)}.hydra-decoration-card strong{display:block;font-size:15px}.hydra-decoration-meta{font-size:11px;color:var(--muted);margin-top:4px}.hydra-decoration-card ul{margin:8px 0 0;padding-left:18px}.hydra-safety-note{background:#fff7e8;border:1px solid #edd39b;color:#704b00;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45}.hydra-fiche-extra{margin-top:10px;padding:10px 11px;background:#f7f8fd;border:1px solid #e1e4ef;border-radius:11px}.hydra-relations{display:grid;gap:7px;margin-top:8px}.hydra-rel{padding:8px;border-radius:9px;background:#fff;border:1px solid var(--line)}@media(max-width:700px){.hydra-decoration-grid{grid-template-columns:1fr}.hydra-world-card>.birthday-actions:first-child{margin:-20px -20px 0;padding:16px}}.skip-link{position:fixed;left:12px;top:12px;z-index:9999;transform:translateY(-180%);padding:10px 14px;border-radius:10px;background:#fff;color:#17192a;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}.skip-link:focus{transform:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #8f92ff;outline-offset:2px}.app-tab{min-height:44px}.view-top{min-height:44px}@media(max-width:700px){.app-tabs{border-radius:14px;gap:5px;padding:5px}.app-tab{padding:10px 8px;gap:6px}.app-tab small{display:none}.app-tab-icon{font-size:18px}.topnav{position:static;margin-bottom:18px;justify-content:flex-start}.access-form button,.actions button,.form-actions button{min-height:44px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .visitor-form-status{grid-column:1/-1;font-size:.9rem;color:var(--text);margin:4px 0 0}.visitor-form-status:empty{display:none}.visitor-form-field{display:grid;gap:6px;font-size:.88rem;font-weight:700;color:var(--text)}.visitor-form-field :is(input,select){width:100%;font-weight:400}
 
+
+#giftManageDialog{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--text);box-shadow:var(--shadow)}
+#giftManageDialog::backdrop{background:#15183488}
+#giftManageDialog h2{margin:0 0 8px;font-size:1.2rem}
+#giftManageDialog button{min-height:44px;max-width:100%;white-space:normal}
+#giftManageRows{display:grid;gap:8px;padding:0;margin:10px 0;list-style:none}
+#giftManageRows li{padding:10px;border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere}
+#giftManageDialog .manage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#giftManageForm:not([hidden]){display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:11px;margin-top:10px}
+#giftManageAmountLabel[hidden]{display:none}
+#giftManageApply[disabled],#giftManageRefresh[disabled]{opacity:.65}
+
 #giftContributionDialog{width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--text);box-shadow:var(--shadow)}
 #giftContributionDialog::backdrop{background:#15183488}
 #giftContributionDialog h2{margin:0 0 8px;font-size:1.2rem}
@@ -538,6 +550,18 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
 <ul class="mini-list" id="ideasList"></ul>
 </div>
 </section><div class="foot"><strong>Réservations partagées :</strong> les réservations sont enregistrées en ligne. Tous les visiteurs voient les mêmes réservations.</div><div style="margin-top:10px"><a href="confidentialite.html">🔒 Confidentialité & données personnelles</a></div></div></main>
+<dialog id="giftManageDialog" aria-labelledby="giftManageTitle" aria-describedby="giftManageDetails">
+ <h2 id="giftManageTitle">Mes participations</h2>
+ <p id="giftManageDetails">Ces montants sont des annonces. Les modifier ne déclenche ni paiement ni remboursement.</p>
+ <p id="giftManageStatus" role="status" aria-atomic="true" tabindex="-1"></p>
+ <ul id="giftManageRows" aria-label="Mes participations enregistrées"></ul>
+ <form id="giftManageForm" hidden>
+  <strong id="giftManageAction"></strong>
+  <label class="visitor-form-field" for="giftManageAmount" id="giftManageAmountLabel">Montant à retirer (€)<input id="giftManageAmount" type="text" inputmode="decimal" placeholder="Ex. 2,50" maxlength="9" aria-describedby="giftManageAction"></label>
+  <div class="manage-actions"><button class="send" type="submit" id="giftManageApply">Confirmer</button><button class="link" type="button" id="giftManageCancel">Annuler</button></div>
+ </form>
+ <div class="manage-actions"><button class="link" id="giftManageRefresh" type="button">Relire mes participations</button><button class="link" id="giftManageClose" type="button">Fermer</button></div>
+</dialog>
 <dialog id="giftContributionDialog" aria-labelledby="giftContributionTitle" aria-describedby="giftContributionDetails">
  <h2 id="giftContributionTitle">Participer à un cadeau</h2>
  <p id="giftContributionDetails">Cette participation est une annonce. Aucun paiement n’est effectué ici.</p>
@@ -997,6 +1021,7 @@ async function unlockSite(code,providedHydraToken=""){
   }
 }
 function lockSite(message){
+  if(giftManageDialog.open){giftManageContext=null;giftManageDialog.close();giftManageRows.replaceChildren();giftManageForm.reset();}
   stopBirthdayCountdown();
   birthdayCountdownUpdate=null;
   authorized=false;
@@ -1674,76 +1699,108 @@ async function submitContribution(e){
   success:"Participation enregistrée. Aucun paiement effectué.",keep:"fundraiserSelect",refresh:loadFundraisers
  });
 }
-async function removeMyGiftContributions(g){
- if(!authorized||!accessCode){showToast("Accès requis.");return}
- if(!g.allowContributions){showToast("Les participations ne sont pas activées.");return}
- if(!g.contributedAmount||g.contributedAmount<=0){showToast("Aucune participation enregistrée.");return}
- if(!confirm("Retirer toutes tes participations à ce cadeau ?"))return;
- const r=await privateRpc("delete_private_gift_contribution",{p_code:accessCode,p_gift_id:g.id});
- const data=await r.json().catch(()=>null);
- if(!r.ok){console.error("gift contribution delete",r.status,data);showToast(data?.message||"Impossible de retirer les participations.");return}
- if(Number(data||0)<=0){showToast("Aucune de tes participations n’a été trouvée.");return}
- showToast("Tes participations ont été retirées.");
- await loadGiftCatalog();
- await loadReservations();
+const giftManageDialog=document.getElementById("giftManageDialog");
+const giftManageRows=document.getElementById("giftManageRows");
+const giftManageStatus=document.getElementById("giftManageStatus");
+const giftManageForm=document.getElementById("giftManageForm");
+const giftManageAmount=document.getElementById("giftManageAmount");
+const giftManageApply=document.getElementById("giftManageApply");
+const giftManageRefresh=document.getElementById("giftManageRefresh");
+const giftManageClose=document.getElementById("giftManageClose");
+const giftManageCancel=document.getElementById("giftManageCancel");
+let giftManageContext=null;
+const manageCurrent=ctx=>giftManageDialog.open&&giftManageContext===ctx&&accessCode===ctx.session&&authorized;
+function manageSignal(){return AbortSignal.timeout(15000);}
+const numberValue=v=>(typeof v==="number"||typeof v==="string"&&v.trim())?Number(v):NaN;
+function manageLock(ctx,busy){
+ ctx.busy=busy;giftManageClose.disabled=busy;giftManageRefresh.disabled=busy;
+ giftManageAmount.disabled=busy;giftManageCancel.disabled=busy;giftManageApply.disabled=busy;
+ giftManageRows.querySelectorAll("button").forEach(b=>b.disabled=busy||!ctx.verified);
+ giftManageDialog.setAttribute("aria-busy",String(busy));
 }
-
-async function manageMyGiftContributions(g,card){
- if(!authorized||!accessCode){showToast("Accès requis.");return}
- if(!g.allowContributions){showToast("Les participations ne sont pas activées.");return}
-
- const old=card.querySelector(".gift-manage");
- if(old){old.remove();return}
-
- try{
-   const r=await privateRpc("list_private_gift_contributions",{p_code:accessCode,p_gift_id:g.id});
-   const rows=await r.json().catch(()=>[]);
-   if(!r.ok||!Array.isArray(rows)){showToast("Impossible de charger tes participations.");return}
-   if(!rows.length){showToast("Aucune participation trouvée.");return}
-
-   const box=document.createElement("div");
-   box.className="gift-manage";
-   box.innerHTML='<strong>Mes participations</strong>'+rows.map(x=>{
-     const amount=Number(x.amount||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
-     const date=x.created_at?new Date(x.created_at).toLocaleString("fr-FR"):"";
-     const message=x.message?'<div style="margin-top:4px;color:var(--muted)">'+escapeHtml(x.message)+'</div>':"";
-     return '<div class="gift-manage-row"><div><strong>'+amount+' €</strong><div style="color:var(--muted)">'+escapeHtml(date)+'</div>'+message+'</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-reduce-id="'+x.id+'">Réduire</button><button type="button" data-id="'+x.id+'">Retirer tout</button></div></div>';
-   }).join("");
-
-   box.querySelectorAll("button[data-reduce-id]").forEach(btn=>{
-      btn.addEventListener("click",async()=>{
-        const id=Number(btn.dataset.reduceId);const row=rows.find(x=>x.id===id);if(!row)return;
-        const max=Number(row.amount||0);
-        const raw=prompt("Combien veux-tu retirer de cette participation ?\nMontant actuel : "+max.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €")?.replace(",",".").trim();
-        if(!raw)return;const amount=Number(raw);
-        if(!Number.isFinite(amount)||amount<=0||amount>max){showToast("Montant à retirer invalide.");return}
-        const rr=await privateRpc("reduce_private_gift_contribution",{p_code:accessCode,p_contribution_id:id,p_reduce_amount:amount});
-        const result=await rr.json().catch(()=>null);
-        if(!rr.ok){showToast(result?.message||"Impossible de réduire cette participation.");return}
-        showToast(Number(result||0)>0?"Participation réduite.":"Participation entièrement retirée.");await loadGiftCatalog();await loadReservations();
-      });
-    });
-    box.querySelectorAll("button[data-id]").forEach(btn=>{
-     btn.addEventListener("click",async()=>{
-       const id=Number(btn.dataset.id);
-       if(!Number.isFinite(id))return;
-       if(!confirm("Retirer uniquement cette participation de "+Number((rows.find(x=>x.id===id)||{}).amount||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" € ?"))return;
-       const rr=await privateRpc("delete_one_private_gift_contribution",{p_code:accessCode,p_contribution_id:id});
-       const result=await rr.json().catch(()=>false);
-       if(!rr.ok||result!==true){showToast("Impossible de retirer cette participation.");return}
-       showToast("Participation retirée.");
-       await loadGiftCatalog();
-       await loadReservations();
-     });
-   });
-
-   const insertAfter=card.querySelector(".gift-manage-contrib");
-   (insertAfter?.parentElement||card.querySelector(".gift-funding")||card).appendChild(box);
- }catch(e){
-   console.error("manage gift contributions",e);
-   showToast("Impossible de charger tes participations.");
+function manageDraw(ctx){
+ giftManageRows.replaceChildren();
+ for(const row of ctx.rows){
+  const li=document.createElement("li");
+  const sum=document.createElement("strong");sum.textContent=announcedEuro(row.amount);li.append(sum);
+  const dt=new Date(row.created_at||"");
+  if(Number.isFinite(dt.getTime())){const date=document.createElement("p");date.className="form-note";date.textContent=dt.toLocaleString("fr-FR");li.append(date);}
+  if(row.message){const msg=document.createElement("p");msg.textContent=String(row.message);li.append(msg);}
+  const actions=document.createElement("div");actions.className="manage-actions";
+  for(const [type,label] of [["reduce","Réduire"],["delete","Retirer entièrement"]]){
+   const button=document.createElement("button");button.type="button";button.className="link";button.textContent=label;
+   button.setAttribute("aria-label",label+" la participation de "+announcedEuro(row.amount));
+   button.addEventListener("click",()=>manageChoose(ctx,row,type,button));actions.append(button);
+  }
+  li.append(actions);giftManageRows.append(li);
  }
 }
+async function manageRead(ctx){
+ if(!manageCurrent(ctx)||ctx.busy)return;
+ giftManageForm.hidden=true;ctx.action=null;
+ manageLock(ctx,true);giftManageStatus.textContent="Lecture de tes participations…";
+ try{
+  const r=await privateRpc("list_private_gift_contributions",{p_code:ctx.session,p_gift_id:ctx.id},manageSignal());
+  const data=await r.json().catch(()=>null);
+  if(!manageCurrent(ctx))return;
+  if(!r.ok||!Array.isArray(data))throw new Error();
+  const rows=data.map(row=>({...row,id:numberValue(row.id),amount:numberValue(row.amount)}));
+  if(rows.some(row=>!Number.isSafeInteger(row.id)||row.id<1||!Number.isFinite(row.amount)||row.amount<=0))throw new Error();
+  ctx.rows=rows;ctx.verified=true;manageDraw(ctx);
+  giftManageStatus.textContent=rows.length?"Tes participations : "+rows.length+".":"Aucune participation à ce cadeau.";
+ }catch{if(manageCurrent(ctx)){ctx.verified=false;giftManageStatus.textContent="Lecture impossible. Relis tes participations avant de les modifier.";}}
+ finally{if(giftManageContext===ctx){manageLock(ctx,false);giftManageStatus.focus({preventScroll:true});}}
+}
+function manageChoose(ctx,row,type,button){
+ if(!manageCurrent(ctx)||ctx.busy||!ctx.verified)return;
+ ctx.action={row,type,button};giftManageForm.reset();giftManageForm.hidden=false;
+ giftManageStatus.textContent="";giftManageAmount.removeAttribute("aria-invalid");
+ const reduce=type==="reduce";
+ document.getElementById("giftManageAmountLabel").hidden=!reduce;giftManageAmount.required=reduce;
+ document.getElementById("giftManageAction").textContent=reduce?"Montant actuel : "+announcedEuro(row.amount)+". Retirer ce montant en entier supprime la participation.":"Retirer cette participation de "+announcedEuro(row.amount)+" ?";
+ giftManageApply.textContent=reduce?"Confirmer la réduction":"Confirmer le retrait";
+ (reduce?giftManageAmount:giftManageCancel).focus();
+}
+function manageMyGiftContributions(g,opener){
+ if(!authorized||!accessCode||!g.allowContributions||giftManageDialog.open)return;
+ const ctx={id:String(g.id),session:accessCode,opener,rows:[],action:null,verified:false,busy:false};
+ giftManageContext=ctx;giftManageRows.replaceChildren();giftManageForm.hidden=true;
+ document.getElementById("giftManageTitle").textContent="Mes participations : "+g.title;
+ giftManageDialog.showModal();manageRead(ctx);
+}
+giftManageClose.addEventListener("click",()=>{if(!giftManageContext?.busy)giftManageDialog.close();});
+giftManageDialog.addEventListener("cancel",e=>{if(giftManageContext?.busy)e.preventDefault();});
+giftManageDialog.addEventListener("close",()=>{
+ const ctx=giftManageContext;giftManageContext=null;if(!ctx)return;
+ const card=grid.querySelector('[data-gift-target="'+CSS.escape(ctx.id)+'"]');
+ (ctx.opener?.isConnected?ctx.opener:card?.querySelector('.gift-manage-contrib')||card?.querySelector('.title')||search)?.focus({preventScroll:true});
+});
+giftManageRefresh.addEventListener("click",()=>{if(giftManageContext)manageRead(giftManageContext);});
+giftManageCancel.addEventListener("click",()=>{
+ const ctx=giftManageContext;if(!ctx||ctx.busy)return;const button=ctx.action?.button;ctx.action=null;giftManageForm.hidden=true;giftManageStatus.textContent="";button?.focus();
+});
+giftManageAmount.addEventListener("input",()=>{if(giftManageAmount.hasAttribute("aria-invalid")){giftManageAmount.removeAttribute("aria-invalid");giftManageStatus.textContent="";}});
+giftManageForm.addEventListener("submit",async e=>{
+ e.preventDefault();const ctx=giftManageContext,action=ctx?.action;
+ if(!ctx||!action||!manageCurrent(ctx)||ctx.busy||!ctx.verified)return;
+ const {row,type}=action,reduce=type==="reduce";
+ const raw=giftManageAmount.value.trim();const cents=/^\d{1,6}(?:[.,]\d{1,2})?$/.test(raw)?Math.round(Number(raw.replace(",","."))*100):NaN;
+ const max=Math.round(row.amount*100);
+ if(reduce&&(!Number.isSafeInteger(cents)||cents<1||cents>max)){giftManageStatus.textContent="Entre un montant de 0,01 € à "+announcedEuro(row.amount)+".";giftManageAmount.setAttribute("aria-invalid","true");giftManageAmount.focus();return;}
+ manageLock(ctx,true);giftManageStatus.textContent="Modification en cours…";
+ try{
+  const payload={p_code:ctx.session,p_contribution_id:row.id};if(reduce)payload.p_reduce_amount=cents/100;
+  const r=await privateRpc(reduce?"reduce_private_gift_contribution":"delete_one_private_gift_contribution",payload,manageSignal());
+  const result=await r.json().catch(()=>null);if(!manageCurrent(ctx))return;
+  const left=reduce?numberValue(result):0;
+  if(!r.ok||(reduce?(!Number.isFinite(left)||left<0||Math.round(left*100)!==max-cents):result!==true))throw new Error();
+  ctx.rows=ctx.rows.flatMap(x=>x.id!==row.id?[x]:left>0?[{...x,amount:left}]:[]);
+  ctx.action=null;giftManageForm.hidden=true;manageDraw(ctx);
+  giftManageStatus.textContent=left>0?"Participation réduite. Nouveau montant : "+announcedEuro(left)+". Aucun paiement ni remboursement.":"Participation retirée. Aucun remboursement n’a été effectué."+(ctx.rows.length?"":" Il ne reste aucune participation à ce cadeau.");
+  loadGiftCatalog().then(()=>{if(ctx.session===accessCode)return loadReservations();}).catch(()=>{});
+ }catch{if(manageCurrent(ctx)){ctx.verified=false;ctx.action=null;giftManageForm.hidden=true;giftManageStatus.textContent="Modification non confirmée. Relis tes participations avant de réessayer.";}}
+ finally{if(giftManageContext===ctx){manageLock(ctx,false);giftManageStatus.focus({preventScroll:true});}}
+});
 
 const giftContributionDialog=document.getElementById("giftContributionDialog");
 const giftContributionForm=document.getElementById("giftContributionForm");
@@ -1831,7 +1888,7 @@ ${imageUrl?`<div class="image-wrap"><img class="product-image" src="${escapeHtml
 <div class="top"><div class="cat">${escapeHtml(g.cat)}</div><div class="title" tabindex="-1">${escapeHtml(g.title)}</div><div class="desc">${escapeHtml(g.desc)}</div>${fundingHtml}</div>
 <details class="ui-gift-tools" ${expanded.has(String(g.id))?"open":""}><summary>${escapeHtml(uiText("gift_search_title","Comparer et rechercher"))}</summary><button class="ai-search image-search" type="button">${escapeHtml(uiText("gift_image_label","Chercher des images"))}</button><button class="compare-search compare-offers" type="button">${escapeHtml(uiText("gift_compare_label","🔎 Comparer les prix et vérifier les sites disponibles"))}</button><button class="ai-search ai-web-search" type="button">${escapeHtml(uiText("gift_ai_label","🤖 Chercher sur le Web avec l’IA"))}</button><a class="ai-search ai-perplexity-link" href="${escapeHtml(aiSearchUrl(g))}" target="_blank" rel="noopener noreferrer">🤖 Demander à Perplexity</a><div class="ai-note">Perplexity s’ouvre avec une requête déjà préparée pour ce cadeau. Les résultats détaillés de la recherche intégrée restent affichés ici.</div><div class="ai-results"></div><div class="shop-links">${shops.map(shop=>'<a class="'+escapeHtml(shop.cls||"")+'" href="'+escapeHtml(shop.url||"#")+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(shop.label||"Ouvrir")+'</a>').join("")}</div><div class="offer-note" data-site-ui="gift_offer_note">Les offres sont recherchées directement chez les vendeurs. Le prix et le stock peuvent changer.</div></details>
 <div class="bottom"><div class="price">${escapeHtml(g.price)} <small>prix indicatif</small></div><div class="row">${reserveHtml}<button class="link copy-gift">${escapeHtml(uiText("gift_copy_label","Copier le lien"))}</button></div></div>`;
-   const contribBtn=card.querySelector(".gift-contribute");if(contribBtn)contribBtn.addEventListener("click",()=>contributeToGift(g,contribBtn));const manageContribBtn=card.querySelector(".gift-manage-contrib");if(manageContribBtn)manageContribBtn.addEventListener("click",()=>manageMyGiftContributions(g,card));
+   const contribBtn=card.querySelector(".gift-contribute");if(contribBtn)contribBtn.addEventListener("click",()=>contributeToGift(g,contribBtn));const manageContribBtn=card.querySelector(".gift-manage-contrib");if(manageContribBtn)manageContribBtn.addEventListener("click",()=>manageMyGiftContributions(g,manageContribBtn));
    card.querySelector(".compare-offers").addEventListener("click",()=>runAiSearch(g,card,"compare"));
    card.querySelector(".ai-web-search").addEventListener("click",()=>runAiSearch(g,card,"search"));
    if(aiCache.has(g.id))restoreAiResult(g,card);
