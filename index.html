@@ -278,15 +278,12 @@ img{content-visibility:auto}
   <button class="app-tab" type="button" data-view-target="communaute">
     <span class="app-tab-icon">💬</span><span><b>Communauté</b><small>Messages & idées</small></span>
   </button>
+<button type="button" class="app-tab ui-help-tab" id="floatingHelpBtn" aria-label="Comment ça marche"><span><b>Aide</b><small>Comment ça marche</small></span></button>
 </nav>
-<button type="button" id="floatingHelpBtn" aria-label="Comment ça marche" title="Comment ça marche">❓</button>
 <style>
-#floatingHelpBtn{position:fixed;right:14px;top:14px;z-index:9000;width:46px;height:46px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 20px rgba(0,0,0,.18);font-size:21px;cursor:pointer}
-#floatingHelpBtn:hover{transform:translateY(-1px)}
-@media(max-width:650px){#floatingHelpBtn{right:10px;top:10px;width:42px;height:42px;font-size:19px}}
 </style>
 <script>
-document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(typeof window.__activateAppView==="function"){ window.__activateAppView("aide",true); } else { const aide=document.querySelector('[data-app-view="aide"]'); aide?.scrollIntoView({behavior:"smooth",block:"start"}); } });
+document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(typeof window.__activateAppView==="function"){ window.__activateAppView("aide"); } else { const aide=document.querySelector('[data-app-view="aide"]'); aide?.scrollIntoView({behavior:"smooth",block:"start"}); } });
 </script>
 <div class="view-helper private-ui" id="viewHelper">
   <div>
@@ -333,6 +330,7 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
   </div>
 </section>
 
+<section class="birthday-section ui-birthday-nav" id="birthdayQuick" data-app-view="anniversaire" hidden aria-label="Accès rapide anniversaire"><strong>À l’anniversaire</strong><div id="birthdayQuickButtons"></div></section>
 <section class="birthday-section" id="birthdayCountdownSection" data-app-view="anniversaire">
   <div class="birthday-card">
     <h2 id="birthdayCountdownSectionTitle">🎂 Compte à rebours</h2>
@@ -381,7 +379,7 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
 <section class="birthday-section birthday-hidden" id="birthdayPollSection" data-app-view="anniversaire">
   <div class="birthday-card">
     <h2 id="birthdayPollTitle">🗳️ Vote en direct</h2>
-    <div id="birthdayPollBody"></div>
+    <div id="birthdayPollBody"></div><p class="ui-birthday-feedback" id="birthdayPollStatus" role="status" aria-atomic="true"></p>
   </div>
 </section>
 
@@ -396,10 +394,10 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
   <div class="birthday-card">
     <h2 id="birthdayWallTitle">💬 Mur des messages</h2>
     <form id="birthdayWallForm" class="form-grid">
-      <textarea id="birthdayWallText" maxlength="300" required id="birthdayWallText" placeholder="Écris un message…"></textarea>
+      <label class="ui-field-label" for="birthdayWallText">Ton message</label><textarea id="birthdayWallText" maxlength="300" required placeholder="Écris un message…"></textarea>
       <div class="form-actions"><button id="birthdayWallSubmit" class="send" type="submit">Publier</button></div>
     </form>
-    <div id="birthdayWallList" class="birthday-list"></div>
+    <p id="birthdayWallStatus" class="ui-birthday-feedback" role="status" aria-atomic="true"></p><div id="birthdayWallList" class="birthday-list"></div>
   </div>
 </section>
 
@@ -408,10 +406,10 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
     <h2 id="birthdayGallerySectionTitle">📸 Galerie de la fête</h2>
     <div id="birthdayGalleryList" class="birthday-gallery"></div>
     <form id="birthdayGalleryForm" class="form-grid">
-      <input id="birthdayGalleryUrl" type="url" maxlength="500" placeholder="URL de ta photo">
-      <input id="birthdayGalleryCaption" maxlength="120" placeholder="Légende (optionnel)">
+      <label class="ui-field-label" for="birthdayGalleryUrl">Lien vers ta photo</label><input id="birthdayGalleryUrl" type="url" maxlength="500" placeholder="https://…" required>
+      <label class="ui-field-label" for="birthdayGalleryCaption">Légende, facultative</label><input id="birthdayGalleryCaption" maxlength="120" placeholder="Légende (optionnel)">
       <div class="form-actions"><button id="birthdayGallerySubmit" class="send" type="submit">Ajouter ma photo</button></div>
-      <div class="form-note">La photo sera associée à ton nom.</div>
+      <div class="form-note">La photo sera associée à ton nom.</div><p id="birthdayGalleryStatus" class="ui-birthday-feedback" role="status" aria-atomic="true"></p>
     </form>
   </div>
 </section>
@@ -799,14 +797,14 @@ async function reserveGift(id){
 
 
 function showHydraInvitationModal(){
-  const mp=birthdayConfig?.murder_party||{},inv=mp.invitation||{};
-  if(!inv||typeof inv!=="object")return;
+  const mp=birthdayConfig?.murder_party||{},inv=mp.invitation;
+  if(!inv||typeof inv!=="object"||Array.isArray(inv)||!Object.keys(inv).length)return;
   document.getElementById("hydraInvitationOverlay")?.remove();
   const overlay=document.createElement("div");
   overlay.id="hydraInvitationOverlay";
   overlay.className="hydra-invitation-overlay";
   const phases=Array.isArray(inv.phases)?inv.phases:[];
-  const recipient=accessLabel||currentVisitorName()||"Agent Hydra";
+  const recipient=esc(accessLabel||currentVisitorName()||"Agent Hydra");
   const dossiers=Array.isArray(birthdayDossiers)?birthdayDossiers.filter(Boolean):[];
   const primary=dossiers[0]||{};
   const dossierNames=dossiers.map(p=>String(p.name||"").trim()).filter(Boolean);
@@ -823,7 +821,7 @@ function showHydraInvitationModal(){
       <div class="hydra-wax-seal">HYDRA</div>
       <div class="hydra-parchment-content">
         <div class="hydra-parchment-kicker">DOCUMENT CLASSÉ · CONVOCATION PERSONNELLE</div>
-        <h2 id="hydraInvitationTitle" class="hydra-parchment-title">${esc(inv.title||"PROTOCOLE HYDRA")}</h2>
+        <h2 id="hydraInvitationTitle" class="hydra-parchment-title" tabindex="-1">${esc(inv.title||"PROTOCOLE HYDRA")}</h2>
         <div class="hydra-parchment-rule"></div>
         <div class="hydra-parchment-recipient">${personalizedIntro}</div>
         <div class="hydra-parchment-body">${esc(inv.body||"Vous êtes officiellement convoqué pour participer au Protocole Hydra.")}</div>
@@ -844,11 +842,23 @@ function showHydraInvitationModal(){
       </div>
     </article>`;
   document.body.appendChild(overlay);
-  const close=()=>{
+  const trigger=overlay.querySelector("#hydraInvitationEnter");
+  overlay.querySelector("#hydraInvitationTitle").focus({preventScroll:true});
+  function close(){
+    if(overlay.classList.contains("is-closing"))return;
     overlay.classList.add("is-closing");
-    setTimeout(()=>overlay.remove(),320);
-  };
-  document.getElementById("hydraInvitationEnter")?.addEventListener("click",close);
+    document.removeEventListener("keydown",keepFocus,true);
+    setTimeout(()=>{
+      overlay.remove();
+      document.querySelector("#appTabs .is-active")?.focus({preventScroll:true});
+    },matchMedia("(prefers-reduced-motion: reduce)").matches?0:320);
+  }
+  function keepFocus(event){
+    if(event.key==="Escape"){event.preventDefault();close();}
+    if(event.key==="Tab"){event.preventDefault();trigger.focus({preventScroll:true});}
+  }
+  document.addEventListener("keydown",keepFocus,true);
+  trigger.addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
 }
 async function unlockSite(code,providedHydraToken=""){
@@ -912,7 +922,10 @@ async function unlockSite(code,providedHydraToken=""){
     await Promise.all([loadReservations(),loadFundraisers(),loadContributions(),loadIdeas(),loadMessages(),loadBirthdayFeatures()]);
     // Après connexion, ouvre explicitement l’espace Anniversaire : le compte à rebours
     // et les modules de fête ne restent plus cachés dans l’onglet Liste.
-    if(sharedGiftId&&!hydraToken){
+    const hydraLive=birthdayConfig?.experience?.role==="player"&&birthdayConfig?.experience?.phase==="live";
+    if(hydraLive){
+      window.__activateAppView?.("hydra",true);
+    }else if(sharedGiftId&&!hydraToken){
       openSharedGift(sharedGiftId);
     }else if(typeof window.__activateAppView==="function"){
       window.__activateAppView("anniversaire",true);
@@ -922,7 +935,7 @@ async function unlockSite(code,providedHydraToken=""){
     startPrivateRefresh();
     // L'invitation est le premier écran après une identification réussie.
     if(localStorage.getItem("guided-tour-v2")!=="1") window.__pendingGuidedTour=true;
-    if(!sharedGiftId||hydraToken)showHydraInvitationModal();
+    if(!sharedGiftId||hydraToken||hydraLive)showHydraInvitationModal();
     return true;
   }catch(err){
     console.error("unlockSite",stage,err);
@@ -956,7 +969,7 @@ function lockSite(message){
 async function birthdayRpc(type,payload){
   const r=await privateRpc("submit_birthday_interaction",{p_code:accessCode,p_type:type,p_payload:payload});
   const data=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error(data?.message||"Action impossible.");
+  if(!r.ok||!(/^[1-9]\d*$/.test(String(data))))throw new Error(data?.message||"Action non confirmée.");
   return data;
 }
 async function loadSiteSettings(){
@@ -1100,22 +1113,63 @@ async function loadBirthdayGallery(){
     const data=Array.isArray(rows)?rows:[];
     const list=document.getElementById("birthdayGalleryList");
     if(list)list.innerHTML=data.length?data.map(x=>{
-      const u=String(x.payload?.url||""); const cap=String(x.payload?.caption||"");
-      return /^https?:\/\//i.test(u)?'<figure style="margin:0"><img src="'+esc(u)+'" alt="'+esc(cap||"Photo de "+(x.visitor_name||"visiteur"))+'"><figcaption class="form-note">'+esc(cap)+' · '+esc(x.visitor_name||"")+'</figcaption></figure>':"";
+      const u=publicWebUrl(x.payload?.url); const cap=String(x.payload?.caption||"");
+      return u?'<figure style="margin:0"><img loading="lazy" referrerpolicy="no-referrer" src="'+esc(u)+'" alt="'+esc(cap||"Photo de "+(x.visitor_name||"visiteur"))+'"><figcaption class="form-note">'+esc(cap)+' · '+esc(x.visitor_name||"")+'</figcaption></figure>':"";
     }).join(""):'<div class="form-note">Aucune photo pour le moment.</div>';
   }catch{}
 }
+let birthdayVotePending=false;
+function renderBirthdayQuick(){
+  const section=document.getElementById("birthdayQuick");
+  const actions=document.getElementById("birthdayQuickButtons");
+  const links={birthdayScheduleSection:"Programme",birthdayQuizSection:"Quiz",birthdayPollSection:"Vote",birthdayChallengesSection:"Défis",birthdayWallSection:"Messages",birthdayGallerySection:"Galerie",birthdayMemoriesSection:"Souvenirs"};
+  const available=Object.entries(links).filter(([id])=>!document.getElementById(id).classList.contains("birthday-hidden"));
+  const key=available.map(([id])=>id).join("|");
+  section.hidden=!key;
+  if(actions.dataset.menuKey===key)return;
+  actions.dataset.menuKey=key;
+  actions.replaceChildren(...available.map(([id,label])=>{
+    const target=document.getElementById(id);
+    const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.textContent=label;
+    btn.addEventListener("click",()=>{
+      const heading=target.querySelector("h2");
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+      target.scrollIntoView({block:"start",behavior:"auto"});
+    });
+    return btn;
+  }));
+}
+function setBirthdayVoteDisabled(disabled){document.querySelectorAll("#birthdayPollBody button").forEach(b=>b.disabled=disabled);}
 async function loadBirthdayPoll(){
-  const poll=birthdayConfig.poll||{}; if(poll.enabled!==true)return;
+  const poll=birthdayConfig.poll||{};if(poll.enabled!==true)return;
   document.getElementById("birthdayPollTitle").textContent=poll.title||"Vote en direct";
-  const opts=Array.isArray(poll.options)?poll.options:[];
+  const body=document.getElementById("birthdayPollBody");
+  const options=Array.isArray(poll.options)?poll.options.filter(o=>typeof o==="string"&&o.trim()):[];
   let votes=[];
   try{votes=await (await privateRpc("get_birthday_interactions",{p_code:accessCode,p_type:"poll_vote"})).json();}catch{}
-  const counts={}; (Array.isArray(votes)?votes:[]).forEach(v=>{const k=v.payload?.choice;counts[k]=(counts[k]||0)+1});
-  document.getElementById("birthdayPollBody").innerHTML=opts.map(o=>'<div class="birthday-item"><strong>'+esc(o)+'</strong><div class="birthday-actions"><button class="btn" onclick="voteBirthdayPoll('+JSON.stringify(String(o))+')">Voter</button><span class="badge">'+Number(counts[o]||0)+' vote(s)</span></div></div>').join("");
+  const counts=new Map();
+  for(const v of (Array.isArray(votes)?votes:[])){
+    const key=v?.payload?.choice;
+    if(options.includes(key))counts.set(key,(counts.get(key)||0)+1);
+  }
+  body.replaceChildren(...options.map(option=>{
+    const item=document.createElement("div");item.className="birthday-item";
+    const label=document.createElement("strong");label.textContent=option;
+    const row=document.createElement("div");row.className="birthday-actions";
+    const btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent="Voter";btn.disabled=birthdayVotePending;btn.setAttribute("aria-label","Voter : "+option);
+    btn.addEventListener("click",()=>voteBirthdayPoll(option));
+    const count=document.createElement("span");count.className="badge";const n=counts.get(option)||0;count.textContent=n+" vote"+(n===1?"":"s");
+    row.append(btn,count);item.append(label,row);return item;
+  }));
+  if(!options.length)body.textContent="Aucune option de vote n’est disponible pour le moment.";
 }
 async function voteBirthdayPoll(choice){
-  try{await birthdayRpc("poll_vote",{choice});showToast("Vote enregistré.");await loadBirthdayPoll();}catch(e){showToast(e.message)}
+  if(birthdayVotePending)return;
+  const status=document.getElementById("birthdayPollStatus");birthdayVotePending=true;setBirthdayVoteDisabled(true);
+  status.textContent="Vote en cours…";
+  try{await birthdayRpc("poll_vote",{choice});status.textContent="✓ Vote enregistré.";await loadBirthdayPoll();}
+  catch{status.textContent="Vote non confirmé. Réessaie dans un instant.";}
+  finally{birthdayVotePending=false;setBirthdayVoteDisabled(false);}
 }
 function printHydraDossier(){
   document.body.classList.add("hydra-print");
@@ -1163,10 +1217,12 @@ function applyHydraExperienceUI(){
     if(heroTitle)heroTitle.textContent="La partie est terminée";
     if(heroDesc)heroDesc.textContent="Retrouve les souvenirs et le débriefing de l’enquête.";
   }else{
-    if(heroTag)heroTag.textContent="🎁 Noël & Anniversaire 2026";
-    if(heroTitle)heroTitle.textContent="La liste d’Ethan";
-    if(heroDesc)heroDesc.textContent="Une liste simple : choisissez une envie, regardez son prix indicatif et marquez-la comme réservée pour éviter les doublons.";
+    const branding=siteConfig.branding||{};
+    if(heroTag)heroTag.textContent=branding.tag??"🎁 Noël & Anniversaire 2026";
+    if(heroTitle)heroTitle.textContent=branding.title||"La liste d’Ethan";
+    if(heroDesc)heroDesc.textContent=branding.description??"Une liste simple : choisissez une envie, regardez son prix indicatif et marquez-la comme réservée pour éviter les doublons.";
   }
+  const helperTitle=document.getElementById("viewHelperTitle"),helperText=document.getElementById("viewHelperText");
   if(helperTitle){
     if(role==="player" && phase==="live") helperTitle.textContent="Poste d’enquête";
     else if(role==="player") helperTitle.textContent="Anniversaire d’Ethan";
@@ -1177,6 +1233,7 @@ function applyHydraExperienceUI(){
     else if(role==="player") helperText.textContent="Prépare ton personnage et consulte les informations autorisées.";
     else helperText.textContent="Recherche un cadeau, filtre par catégorie et réserve ce qui te plaît.";
   }
+  const help=document.getElementById("floatingHelpBtn");if(help)help.hidden=role==="player"&&phase==="live";
   const tabMap={liste:"gifts",participer:"fundraisers",communaute:"community",anniversaire:"birthday",hydra:"hydra",aide:"help"};
   document.querySelectorAll("[data-view-target]").forEach(tab=>{
     const target=tab.dataset.viewTarget;
@@ -1232,9 +1289,9 @@ async function loadBirthdayFeatures(){
     document.getElementById("birthdayScheduleList").innerHTML=schedule.map(x=>'<div class="birthday-item"><strong>'+esc(x.time||"")+' · '+esc(x.title||"")+'</strong><div class="form-note">'+esc(x.description||"")+'</div></div>').join("");
     const quiz=birthdayConfig.quiz||{};
     birthdaySet("birthdayQuizSection",quiz.enabled===true && Array.isArray(quiz.questions) && quiz.questions.length>0);
-    if(quiz.enabled===true){
+    if(quiz.enabled===true&&Array.isArray(quiz.questions)&&quiz.questions.length){
       document.getElementById("birthdayQuizTitle").textContent=quiz.title||"Qui connaît Ethan ?";
-      document.getElementById("birthdayQuizBody").innerHTML='<form id="birthdayQuizForm">'+quiz.questions.map((q,i)=>'<div class="quiz-q"><strong>'+(i+1)+'. '+esc(q.question||"")+'</strong><div class="quiz-options">'+(Array.isArray(q.options)?q.options:[]).map((o,j)=>'<label class="quiz-option"><input type="radio" name="q'+i+'" value="'+j+'"> '+esc(o)+'</label>').join("")+'</div></div>').join("")+'<div class="birthday-actions"><button class="btn primary" type="submit">Voir mon score</button></div><div id="birthdayQuizResult" class="form-note"></div></form>';
+      document.getElementById("birthdayQuizBody").innerHTML='<form id="birthdayQuizForm">'+quiz.questions.map((q,i)=>'<div class="quiz-q"><strong>'+(i+1)+'. '+esc(q.question||"")+'</strong><div class="quiz-options">'+(Array.isArray(q.options)?q.options:[]).map((o,j)=>'<label class="quiz-option"><input type="radio" name="q'+i+'" value="'+j+'"> '+esc(o)+'</label>').join("")+'</div></div>').join("")+'<div class="birthday-actions"><button class="btn primary" type="submit">Voir mon score</button></div><div id="birthdayQuizResult" class="form-note" role="status" aria-atomic="true"></div></form>';
       document.getElementById("birthdayQuizForm").onsubmit=async e=>{
         e.preventDefault(); let score=0; quiz.questions.forEach((q,i)=>{const v=document.querySelector('input[name="q'+i+'"]:checked');if(v&&Number(v.value)===Number(q.correct))score++});
         document.getElementById("birthdayQuizResult").textContent="Score : "+score+" / "+quiz.questions.length;
@@ -1259,14 +1316,37 @@ async function loadBirthdayFeatures(){
     document.getElementById("birthdayMemoriesTitle").textContent=memories.title||"Souvenirs";
     document.getElementById("birthdayMemoriesIntro").textContent=memories.intro||"";
     document.getElementById("birthdayMemoryStats").innerHTML=(Array.isArray(memories.stats)?memories.stats:[]).map(x=>'<div class="memory-stat"><strong>'+esc(x.label||"")+'</strong><div>'+esc(x.value||"")+'</div></div>').join("");
+    renderBirthdayQuick();
   }catch(e){
+    renderBirthdayQuick();
     console.warn("birthday features",e);
     const meta=document.getElementById("birthdayHydraMeta");
     if(meta&&birthdayDossiers.length)meta.textContent=birthdayDossiers.length===1?"1 dossier personnel est associé à ton accès.":birthdayDossiers.length+" dossiers personnels sont associés à ton accès.";
   }
 }
-document.getElementById("birthdayWallForm")?.addEventListener("submit",async e=>{e.preventDefault();try{await birthdayRpc("wall_message",{message:document.getElementById("birthdayWallText").value.trim()});document.getElementById("birthdayWallText").value="";showToast("Message publié.");await loadBirthdayWall()}catch(err){showToast(err.message)}});
-document.getElementById("birthdayGalleryForm")?.addEventListener("submit",async e=>{e.preventDefault();try{const url=document.getElementById("birthdayGalleryUrl").value.trim();if(!/^https?:\/\//i.test(url))throw new Error("URL de photo invalide.");await birthdayRpc("gallery_submission",{url,caption:document.getElementById("birthdayGalleryCaption").value.trim()});document.getElementById("birthdayGalleryUrl").value="";document.getElementById("birthdayGalleryCaption").value="";showToast("Photo ajoutée.");await loadBirthdayGallery()}catch(err){showToast(err.message)}});
+function bindBirthdayForm(formId,statusId,send,success,refresh){
+  const form=document.getElementById(formId);
+  const status=document.getElementById(statusId);
+  form?.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const button=form.querySelector("button[type=submit]");
+    if(button.disabled)return;
+    button.disabled=true;button.setAttribute("aria-busy","true");status.textContent="Envoi en cours…";
+    try{const sent=await send();if(sent===false)return;form.reset();status.textContent=success;await refresh();}
+    catch{status.textContent="Envoi non confirmé. Ta saisie est conservée.";}
+    finally{button.disabled=false;button.removeAttribute("aria-busy");}
+  });
+}
+bindBirthdayForm("birthdayWallForm","birthdayWallStatus",async()=>{
+  const field=document.getElementById("birthdayWallText");const message=field.value.trim();
+  if(!message){document.getElementById("birthdayWallStatus").textContent="Écris un message avant de publier.";field.focus();return false;}
+  await birthdayRpc("wall_message",{message});
+},"✓ Message publié.",loadBirthdayWall);
+bindBirthdayForm("birthdayGalleryForm","birthdayGalleryStatus",async()=>{
+  const field=document.getElementById("birthdayGalleryUrl");const url=publicWebUrl(field.value.trim());
+  if(!url){document.getElementById("birthdayGalleryStatus").textContent="Entre une adresse de photo commençant par https:// ou http://.";field.focus();return false;}
+  await birthdayRpc("gallery_submission",{url,caption:document.getElementById("birthdayGalleryCaption").value.trim()});
+},"✓ Photo ajoutée.",loadBirthdayGallery);
 
 let privateRefreshStarted=false;
 function startPrivateRefresh(){
@@ -1757,7 +1837,7 @@ const steps=[
 ["[data-app-view=\"communaute\"] .panel h2","Contenu Communauté","Regarde ici les messages, idées et formulaires disponibles.","Avant d'envoyer quelque chose, vérifie les informations demandées.","communaute"],
 ["#navCommunity","Communauté publique","Ce lien en haut de page ouvre la page Communauté dédiée.","C'est un lien indépendant des onglets internes.","external"],
 ["#navPrivacy","Confidentialité","Ce lien permet de consulter les informations de confidentialité.","Tu peux y revenir quand tu veux pour comprendre les règles du site.","external"],
-["#floatingHelpBtn","Revenir à l'aide","Le bouton ❓ reste visible en haut à droite.","Depuis l'aide, tu peux relancer cette visite complète à tout moment.","help"],
+["#floatingHelpBtn","Revenir à l'aide","Le bouton Aide reste dans la navigation.","Depuis l'aide, tu peux relancer cette visite complète à tout moment.","help"],
 ["#viewHelper","Bandeau de contexte","Ce bandeau indique la partie du site dans laquelle tu te trouves.","Il donne un résumé de la fonction de l'onglet actuel et permet de remonter en haut."]
 ];
 let i=0,box=null,shade=null,spot=null;
@@ -1857,4 +1937,11 @@ ready(()=>{
 :where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5144bc;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .hero:has(+ main.locked) :is(#resetBtn,#redoCodeBtn),#ownCodeBadge[hidden]{display:none!important}.image-wrap[hidden]{display:none!important}.ui-gift-tools{margin:0 14px 10px;min-width:0}.ui-gift-tools summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:#393280;line-height:1.4}.ui-gift-tools .ai-search,.ui-gift-tools .compare-search{margin-top:5px}.ui-gift-tools a,.ui-gift-tools button{overflow-wrap:anywhere}#clearGiftSearch{min-height:44px;white-space:normal;padding:7px 12px}#clearGiftSearch[hidden]{display:none!important}.ui-results{margin:0 0 10px;color:var(--muted);font-size:.89rem}.card[data-gift-target]{scroll-margin-top:90px}.card[data-gift-target] .desc{min-height:0}.card[data-gift-target] .title:focus{outline:2px solid #5144bc;outline-offset:3px}.access-form .ui-field-label{grid-column:1/-1}#toast{z-index:10020;max-width:calc(100vw - 24px);overflow-wrap:anywhere}</style>
+<style>
+main.unlocked>#siteAnnouncementSection:not(.birthday-hidden){display:block}#siteAnnouncementSection.birthday-hidden{display:none!important}
+#birthdayWallText{width:100%;min-height:90px;padding:11px 12px;border-radius:10px;border:1px solid #cdd7e6;background:#fff;color:#17192a;font:inherit;resize:vertical}
+.ui-help-tab{position:static}.app-tabs .app-tab[hidden]{display:none!important}.ui-birthday-nav{padding:11px 14px;border:1px solid #dae0f1;border-radius:14px;background:#fff;color:#212444;margin:12px 0}.ui-birthday-nav[hidden]{display:none!important}
+#birthdayQuickButtons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}#birthdayQuickButtons button{min-height:44px;padding:8px 10px;overflow-wrap:anywhere;background:#ecedfc;color:#342d79;border:1px solid #c9cef0;border-radius:9px}#birthdayQuickButtons button:hover{background:#e0e2fb}.ui-birthday-feedback{font-weight:650;margin:9px 0}.ui-birthday-feedback:empty{display:none}.birthday-section :where(button[disabled]){opacity:.68;cursor:wait}
+@media(max-width:620px){main.unlocked > .app-tabs.private-ui{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.app-tabs .app-tab{min-width:0;min-height:43px;line-height:1.15}.app-tab .app-tab-icon{display:none}.app-tab b{white-space:normal;overflow-wrap:anywhere}.birthday-section,.card[data-gift-target],#grid{scroll-margin-top:116px}}
+</style>
 </body></html>
