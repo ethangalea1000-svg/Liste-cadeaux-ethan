@@ -1243,9 +1243,8 @@ function renderActivityBars(s){
  $("activityBars").innerHTML=items.map(([label,val])=>'<div class="bar-row"><span>'+label+'</span><div class="bar-track"><div class="bar-fill" style="width:'+((Number(val||0)/max)*100)+'%"></div></div><b>'+Number(val||0)+'</b></div>').join("");
 }
 async function refreshAll(){
-  const currentTab=sessionStorage.getItem("birthday_admin_tab")||"pending";
+  activateTab(sessionStorage.getItem("birthday_admin_tab")||"pending",false);
   await Promise.all([loadSuggestions(),loadFundraisers(),loadMessages(),loadIdeas(),loadContributions(),loadCommunity(),loadActivity(),loadPeople(),loadGiftAdmin(),loadAccessCodes(),loadAccessRequests(),loadGiftContributionsAdmin(),loadExtensionTelemetry(),loadBirthdayAdmin(),loadSiteAdmin()]);
-  activateTab(currentTab,false);
 }
 
 function activateTab(tabId, persist=true){
