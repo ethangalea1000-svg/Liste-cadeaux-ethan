@@ -743,52 +743,52 @@ function openSharedGift(giftId){
   });
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
-async function loadGiftCatalog(){
-  if(!authorized)return false;
+let catalogSequence=0;
+let manualGiftRefresh=false;
+async function loadGiftCatalog(signal){
+  if(!authorized||!accessCode)return false;
+  const requestedCode=accessCode,sequence=++catalogSequence;
+  const current=()=>authorized&&accessCode===requestedCode&&sequence===catalogSequence;
   try{
-    const r=await privateRpc("get_private_gifts",{p_code:accessCode});
+    const r=await privateRpc("get_private_gifts",{p_code:requestedCode},signal);
     const rows=await r.json().catch(()=>null);
+    if(!current())return false;
     if(!r.ok){
-      const detail=rows&&typeof rows==="object"
-        ? String(rows.message||rows.details||rows.hint||rows.error||"Erreur Supabase inconnue").trim()
-        : String(rows||"Erreur Supabase inconnue").trim();
-      console.error("private gifts",r.status,rows);
-      if(r.status===401||r.status===403){lockSite("Code invalide ou accès révoqué.");return false}
-      accessStatus.textContent="❌ get_private_gifts — HTTP "+r.status+(detail?": "+detail:"");
+      if(r.status===401||r.status===403){lockSite("Code invalide ou accès révoqué.");return false;}
+      accessStatus.textContent="La liste n’a pas pu se charger. Réessaie dans un instant.";
       return false;
     }
     if(!Array.isArray(rows)){
-      console.error("private gifts: réponse inattendue",rows);
-      accessStatus.textContent="❌ get_private_gifts — réponse inattendue du serveur.";
+      accessStatus.textContent="La liste n’a pas pu se charger. Réessaie dans un instant.";
       return false;
     }
     gifts=rows.map((x,index)=>{
       if(!x||typeof x!=="object")throw new Error("Cadeau invalide à la position "+index+".");
       return {id:x.id,cat:x.cat,title:x.title,price:x.price,desc:x.description,image:x.image||null,official_label:x.official_label||"",official_url:x.official_url||"",targetAmount:Number(x.target_amount||0),allowContributions:x.allow_contributions!==false,allowReservation:x.allow_reservation!==false,fundingNote:x.funding_note||"",contributedAmount:Number(x.contributed_amount||0),remainingAmount:Number(x.remaining_amount||0),contributionCount:Number(x.contribution_count||0),participantCount:Number(x.participant_count||0),myContributionCount:Number(x.my_contribution_count||0),myContributedAmount:Number(x.my_contributed_amount||0),reservedBy:x.reserved_by||""};
     });
+    const selectedCategory=category.value;
     category.innerHTML='<option value="all">'+escapeHtml(siteConfig.search?.all_categories||"Toutes les catégories")+'</option>';
     [...new Set(gifts.map(g=>g.cat))].sort().forEach(catName=>{const o=document.createElement("option");o.value=String(catName??"");o.textContent=String(catName??"");category.appendChild(o)});
+    if([...category.options].some(option=>option.value===selectedCategory))category.value=selectedCategory;
     try{
       render();
     }catch(err){
-      console.error("render gift catalog",err);
-      accessStatus.textContent="❌ Affichage de la liste impossible : "+String(err?.message||err||"erreur inconnue");
+      if(current())accessStatus.textContent="La liste n’a pas pu s’afficher. Réessaie dans un instant.";
       return false;
     }
     return true;
   }catch(err){
-    console.error("loadGiftCatalog",err);
-    accessStatus.textContent="❌ Chargement de la liste impossible : "+String(err?.message||err||"erreur inconnue");
+    if(current())accessStatus.textContent="La liste n’a pas pu se charger. Vérifie ta connexion et réessaie.";
     return false;
   }
 }
 const reservationPending=new Map();
-async function loadReservations(){
+async function loadReservations(signal){
  if(!authorized||!accessCode)return false;
  const seq=++loadSeq;
  const requestedCode=accessCode;
  try{
-   const r=await privateRpc("get_private_reservations",{p_code:requestedCode});
+   const r=await privateRpc("get_private_reservations",{p_code:requestedCode},signal);
    const rows=await r.json().catch(()=>null);
    if(!r.ok||!Array.isArray(rows))return false;
    if(seq!==loadSeq||!authorized||accessCode!==requestedCode)return false;
@@ -1427,7 +1427,7 @@ function startPrivateRefresh(){
   privateRefreshStarted=true;
   let running=false;
   async function refresh(){
-    if(!authorized||document.visibilityState!=="visible"||running)return;
+    if(!authorized||document.visibilityState!=="visible"||running||manualGiftRefresh)return;
     running=true;
     try{await Promise.allSettled([loadReservations(),loadFundraisers(),loadSuggestions(),loadIdeas(),loadMessages()]);}
     finally{running=false;}
@@ -1858,7 +1858,23 @@ document.getElementById("shareBtn").addEventListener("click",async()=>{
 document.getElementById("clearGiftSearch").addEventListener("click",()=>{
  if(!authorized)return;search.value="";category.value="all";render();search.focus();
 });
-document.getElementById("resetBtn").addEventListener("click",async()=>{if(!authorized){showToast("Entre d’abord ton code d’invitation.");return}showToast("Actualisation…");await loadGiftCatalog();await loadReservations();showToast("Liste actualisée.")});
+document.getElementById("resetBtn").addEventListener("click",async e=>{
+ if(!authorized||!accessCode){showToast("Entre d’abord ton code d’invitation.");return;}
+ if(manualGiftRefresh)return;
+ const btn=e.currentTarget,session=accessCode,label=btn.textContent;
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ manualGiftRefresh=true;btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Actualisation…";
+ try{
+  const catalogOk=await loadGiftCatalog(controller.signal);
+  if(!authorized||session!==accessCode)return;
+  if(!catalogOk){showToast("Actualisation impossible. La dernière liste chargée reste affichée.");return;}
+  const reservationsOk=await loadReservations(controller.signal);
+  if(!authorized||session!==accessCode)return;
+  showToast(reservationsOk?"Liste actualisée.":"Cadeaux actualisés. Les réservations n’ont pas pu être actualisées.");
+ }finally{
+  clearTimeout(timeout);manualGiftRefresh=false;btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent=label;
+ }
+});
 accessForm.addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("accessButton");if(btn?.disabled)return;const previous=btn?.textContent||"Accéder à la liste";if(btn){btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Vérification…";}try{await unlockSite(accessInput.value)}finally{if(btn){btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent=previous;}}});
 document.getElementById("changeCodeBtn")?.addEventListener("click",()=>{
   localStorage.removeItem("birthday_list_access");
