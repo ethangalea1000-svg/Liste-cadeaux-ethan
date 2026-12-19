@@ -256,7 +256,7 @@ img{content-visibility:auto}
 <body>
 <a class="skip-link" href="#mainContent">Aller directement au contenu</a>
 <header class="hero"><div class="wrap"><nav class="topnav"><a id="navCommunity" href="communaute.html">💬 Communauté</a><a id="navPrivacy" href="confidentialite.html">🔒 Confidentialité</a></nav><span class="tag" id="siteTag">🎁 Noël & Anniversaire 2026</span><h1 id="siteHeroTitle">La liste d’Ethan</h1><p id="siteHeroDescription">Une liste simple : choisissez une envie, regardez son prix indicatif et marquez-la comme réservée pour éviter les doublons.</p><div class="actions"><button class="primary" id="shareBtn">Partager la liste</button><button class="secondary" id="resetBtn">Actualiser</button><button class="secondary" id="redoCodeBtn" type="button">🔄 Refaire le code</button><span class="identity-badge" id="ownCodeBadge" hidden>🔑 Ton code : <b id="ownCodeValue"></b><button type="button" id="copyOwnCodeBtn" style="margin-left:6px;padding:2px 8px;border:none;border-radius:6px;background:#34358b;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Copier</button></span></div></div></header>
-<main class="wrap locked" id="mainContent"><section id="accessGate" class="access-gate"><div class="access-card"><h2 id="accessTitle">🔐 Liste privée</h2><p id="accessText">Bienvenue sur la liste d’Ethan. Entre ton code d’invitation pour afficher les cadeaux, participer aux animations et retrouver les informations de la journée. Le plus simple est d’utiliser directement le lien qui t’a été envoyé : il peut ouvrir automatiquement la bonne page.</p><form id="listAccessForm" class="access-form"><input id="listAccessCode" type="password" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="64" aria-label="Code d’invitation" placeholder="Code d’invitation *" required><button id="accessButton" type="submit">Accéder à la liste</button></form><div id="accessStatus" class="access-status" role="status" aria-live="polite" aria-atomic="true"></div><button type="button" id="changeCodeBtn" class="change-code" hidden>Changer de code</button><div id="accessNote" class="access-note">Le contenu des cadeaux n’est chargé qu’après vérification du code.</div><div class="access-request"><h3>📨 Demander un accès</h3><p>Tu n’as pas encore de code ? Présente-toi ici pour demander la création de ton accès.</p><form id="accessRequestForm" class="form-grid"><input id="accessRequestName" maxlength="50" required placeholder="Ton prénom / nom *"><select id="accessRequestRelation" required><option value="">Qui es-tu pour Ethan ? *</option><option>Ami(e)</option><option>Famille</option><option>Camarade de classe</option><option>Connaissance</option><option>Autre</option></select><input id="accessRequestAvatar" maxlength="4" placeholder="Ton emoji (optionnel) — ex. 🎮"><textarea id="accessRequestBio" maxlength="250" placeholder="Un petit mot pour te présenter (optionnel)"></textarea><div class="form-actions"><button class="send" type="submit">Envoyer ma demande d’accès</button></div><div id="accessRequestStatus" class="access-request-status" role="status" aria-live="polite" aria-atomic="true"></div><div class="form-note">Ethan verra ta demande dans le panneau administrateur. Aucun accès n’est créé automatiquement.</div></form></div></div></section>
+<main class="wrap locked" id="mainContent"><section id="accessGate" class="access-gate"><div class="access-card"><h2 id="accessTitle">🔐 Liste privée</h2><p id="accessText">Bienvenue sur la liste d’Ethan. Entre ton code d’invitation pour afficher les cadeaux, participer aux animations et retrouver les informations de la journée. Le plus simple est d’utiliser directement le lien qui t’a été envoyé : il peut ouvrir automatiquement la bonne page.</p><form id="listAccessForm" class="access-form"><label class="ui-field-label" for="listAccessCode">Code d’invitation</label><input id="listAccessCode" type="password" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="64" aria-label="Code d’invitation" placeholder="Code d’invitation *" required><button id="accessButton" type="submit">Accéder à la liste</button></form><div id="accessStatus" class="access-status" role="status" aria-live="polite" aria-atomic="true"></div><button type="button" id="changeCodeBtn" class="change-code" hidden>Changer de code</button><div id="accessNote" class="access-note">Le contenu des cadeaux n’est chargé qu’après vérification du code.</div><div class="access-request"><h3>📨 Demander un accès</h3><p>Tu n’as pas encore de code ? Présente-toi ici pour demander la création de ton accès.</p><form id="accessRequestForm" class="form-grid"><label class="ui-field-label" for="accessRequestName">Prénom et nom</label><input id="accessRequestName" maxlength="50" required placeholder="Ton prénom / nom *"><label class="ui-field-label" for="accessRequestRelation">Lien avec Ethan</label><select id="accessRequestRelation" required><option value="">Qui es-tu pour Ethan ? *</option><option>Ami(e)</option><option>Famille</option><option>Camarade de classe</option><option>Connaissance</option><option>Autre</option></select><input id="accessRequestAvatar" maxlength="4" placeholder="Ton emoji (optionnel) — ex. 🎮"><label class="ui-field-label" for="accessRequestBio">Présentation, facultative</label><textarea id="accessRequestBio" maxlength="250" placeholder="Un petit mot pour te présenter (optionnel)"></textarea><div class="form-actions"><button class="send" type="submit">Envoyer ma demande d’accès</button></div><div id="accessRequestStatus" class="access-request-status" role="status" aria-live="polite" aria-atomic="true"></div><div class="form-note">Ethan verra ta demande dans le panneau administrateur. Aucun accès n’est créé automatiquement.</div></form></div></div></section>
 <section id="siteAnnouncementSection" class="birthday-card private-ui birthday-hidden" aria-live="polite" style="margin-top:16px">
   <h2 id="siteAnnouncementTitle" style="margin-top:0">Annonce</h2>
   <p id="siteAnnouncementMessage" style="margin-bottom:10px"></p>
@@ -295,7 +295,7 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
   </div>
   <button type="button" class="view-top" id="viewTopBtn">↑ Haut</button>
 </div>
-<section class="toolbar"><label class="sr-only" for="search">Rechercher un cadeau</label><input id="search" type="search" placeholder="Rechercher un cadeau…"><label class="sr-only" for="category">Filtrer par catégorie</label><select id="category"><option value="all">Toutes les catégories</option></select></section><section class="stats" data-app-view="liste"><div class="stat"><b id="countAll">0</b><span id="countAllLabel">cadeaux</span></div><div class="stat"><b id="countAvailable">0</b><span id="countAvailableLabel">disponibles</span></div><div class="stat"><b id="countReserved">0</b><span id="countReservedLabel">réservés au total</span></div></section><section class="grid" id="grid" data-app-view="liste"></section>
+<section class="toolbar" data-app-view="liste"><label class="sr-only" for="search">Rechercher un cadeau</label><input id="search" type="search" placeholder="Rechercher un cadeau…"><label class="sr-only" for="category">Filtrer par catégorie</label><select id="category"><option value="all">Toutes les catégories</option></select><button class="secondary" id="clearGiftSearch" type="button">Effacer les filtres</button></section><p class="ui-results" id="giftResults" data-app-view="liste" role="status" aria-atomic="true"></p><section class="stats" data-app-view="liste"><div class="stat"><b id="countAll">0</b><span id="countAllLabel">cadeaux</span></div><div class="stat"><b id="countAvailable">0</b><span id="countAvailableLabel">disponibles</span></div><div class="stat"><b id="countReserved">0</b><span id="countReservedLabel">réservés au total</span></div></section><section class="grid" id="grid" data-app-view="liste"></section>
 <section class="birthday-section" id="siteHelpSection" data-app-view="aide">
   <div class="birthday-card site-help-card">
     <h2>❓ Comment fonctionne le site ?</h2>
@@ -519,7 +519,7 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
 </form>
 <ul class="mini-list" id="ideasList"></ul>
 </div>
-</section><div class="foot"><strong>Réservations partagées :</strong> les réservations sont enregistrées en ligne. Tous les visiteurs voient les mêmes réservations.</div><div style="margin-top:10px"><a href="confidentialite.html">🔒 Confidentialité & données personnelles</a></div></div></main><div class="toast" id="toast"></div>
+</section><div class="foot"><strong>Réservations partagées :</strong> les réservations sont enregistrées en ligne. Tous les visiteurs voient les mêmes réservations.</div><div style="margin-top:10px"><a href="confidentialite.html">🔒 Confidentialité & données personnelles</a></div></div></main><div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
 const SUPABASE_URL="https://ckasbsnzxgwfwfnctioe.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_e9u2wbkr12SRgxPDIB-EkA_I4QnQsF4";
@@ -617,14 +617,14 @@ function q(v){return encodeURIComponent(v)}
 function shoppingLinks(g){
   const compare={label:"Comparer",url:aiSearchUrl(g),cls:"featured-shop"};
   const links=[compare];
-  if(g.official_url)links.unshift({label:g.official_label||"Site officiel",url:g.official_url,cls:"official"});
+  const official=publicWebUrl(g.official_url);
+  if(official)links.unshift({label:g.official_label||"Site officiel",url:official,cls:"official"});
   return links;
 }
-function productImageUrl(g){
-  if(g.image)return g.image;
-  const imageQuery=g.title+" "+g.desc+" image produit officiel couverture photo";
-  return "https://tse1.mm.bing.net/th?q="+q(imageQuery)+"&w=800&h=500&c=7&rs=1&p=0";
+function publicWebUrl(value){
+  try{const url=new URL(value);return ["https:","http:"].includes(url.protocol)&&!url.username&&!url.password?url.href:"";}catch{return "";}
 }
+function productImageUrl(g){return publicWebUrl(g.image);}
 function imageSearchUrl(g){
   const query=g.title+" "+g.desc+" image produit officiel";
   return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(query);
@@ -656,7 +656,7 @@ const grid=document.getElementById("grid"),search=document.getElementById("searc
     if(helperTitle) helperTitle.textContent=meta.title;
     if(helperText) helperText.textContent=meta.text;
     try{sessionStorage.setItem("__liste_ethan_view",view)}catch(_){ }
-    if(!restore) window.scrollTo({top:0,behavior:"smooth"});
+    if(!restore) window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   }
   tabs.forEach(tab=>tab.addEventListener("click",()=>activate(tab.dataset.viewTarget)));
   if(topBtn) topBtn.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
@@ -692,7 +692,26 @@ function updateIdentityLabels(){
   }
 }
 
-function showToast(m){toast.textContent=m;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
+function showToast(m){clearTimeout(toast.hideTimer);toast.textContent=m;toast.classList.add("show");toast.hideTimer=setTimeout(()=>{toast.classList.remove("show");toast.textContent="";},3200)}
+function guestShareUrl(giftId){
+  const url=new URL(location.pathname,location.origin);
+  if(giftId!==undefined&&giftId!==null)url.searchParams.set("cadeau",String(giftId));
+  return url.href;
+}
+async function copyGuestText(value,confirmation){
+  try{await navigator.clipboard.writeText(value);showToast(confirmation);}
+  catch{showToast("Copie impossible. Réessaie avec le bouton de copie.");}
+}
+function openSharedGift(giftId){
+  window.__activateAppView?.("liste",true);
+  const card=[...grid.querySelectorAll("[data-gift-target]")].find(x=>x.dataset.giftTarget===giftId);
+  if(!card){showToast("Ce cadeau n’est plus dans la liste.");return;}
+  requestAnimationFrame(()=>{
+    const title=card.querySelector(".title");
+    title?.focus({preventScroll:true});
+    card.scrollIntoView({block:"start",behavior:"auto"});
+  });
+}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 async function loadGiftCatalog(){
   if(!authorized)return false;
@@ -893,7 +912,9 @@ async function unlockSite(code,providedHydraToken=""){
     await Promise.all([loadReservations(),loadFundraisers(),loadContributions(),loadIdeas(),loadMessages(),loadBirthdayFeatures()]);
     // Après connexion, ouvre explicitement l’espace Anniversaire : le compte à rebours
     // et les modules de fête ne restent plus cachés dans l’onglet Liste.
-    if(typeof window.__activateAppView==="function"){
+    if(sharedGiftId&&!hydraToken){
+      openSharedGift(sharedGiftId);
+    }else if(typeof window.__activateAppView==="function"){
       window.__activateAppView("anniversaire",true);
     }else{
       document.querySelector('[data-view-target="anniversaire"]')?.click();
@@ -901,7 +922,7 @@ async function unlockSite(code,providedHydraToken=""){
     startPrivateRefresh();
     // L'invitation est le premier écran après une identification réussie.
     if(localStorage.getItem("guided-tour-v2")!=="1") window.__pendingGuidedTour=true;
-    showHydraInvitationModal();
+    if(!sharedGiftId||hydraToken)showHydraInvitationModal();
     return true;
   }catch(err){
     console.error("unlockSite",stage,err);
@@ -947,9 +968,9 @@ async function loadSiteSettings(){
     siteUi=cfg.ui&&typeof cfg.ui==="object"?cfg.ui:{};
     const b=cfg.branding||{},h=cfg.hero||{},a=cfg.access||{},s=cfg.search||{},st=cfg.stats||{},th=cfg.theme||{},an=cfg.announcement||{};
     const set=(id,value)=>{const el=document.getElementById(id);if(el&&typeof value==="string")el.textContent=value};
-    set("siteTag",b.tag||"");set("siteHeroTitle",b.title||"");set("siteHeroDescription",b.description||"");if(b.title)document.title=b.title+" — Liste d’Ethan";
+    set("siteTag",b.tag);set("siteHeroTitle",b.title||"La liste d’Ethan");set("siteHeroDescription",b.description);if(b.title)document.title=b.title+" — Liste d’Ethan";
     set("shareBtn",h.share_label||"Partager la liste");set("resetBtn",h.refresh_label||"Actualiser");
-    set("accessTitle",a.title||"🔐 Liste privée");set("accessText",a.text||"");set("accessNote",a.note||"");set("accessButton",a.button_label||"Accéder à la liste");
+    set("accessTitle",a.title||"🔐 Liste privée");set("accessText",a.text);set("accessNote",a.note);set("accessButton",a.button_label||"Accéder à la liste");
     const searchEl=document.getElementById("search");if(searchEl)searchEl.placeholder=s.placeholder||"Rechercher un cadeau…";
     if(category&&s.all_categories){category.options[0].textContent=s.all_categories}
     document.querySelectorAll("[data-site-ui]").forEach(el=>{const key=el.getAttribute("data-site-ui");if(key&&typeof siteUi[key]==="string"&&siteUi[key].trim())el.textContent=siteUi[key]});
@@ -977,7 +998,8 @@ async function loadSiteSettings(){
     if(ann&&an.enabled===true&&String(an.message||"").trim()){
       ann.classList.remove("birthday-hidden");set("siteAnnouncementTitle",an.title||"Annonce");set("siteAnnouncementMessage",an.message||"");
       const link=document.getElementById("siteAnnouncementLink");
-      if(link&&an.link){link.href=an.link;link.style.display="inline-block"} else if(link){link.style.display="none"}
+      const url=publicWebUrl(an.link);
+      if(link&&url){link.href=url;link.style.display="inline-block"} else if(link){link.style.display="none"}
     } else if(ann){ann.classList.add("birthday-hidden")}
   }catch{}
 }
@@ -1592,26 +1614,32 @@ function render(){
  const qText=String(search?.value ?? "").trim().toLowerCase();
  const cat=String(category?.value ?? "all");
  const filtered=gifts.filter(g=>(!qText||(g.title+" "+g.desc+" "+g.cat).toLowerCase().includes(qText))&&(cat==="all"||g.cat===cat));
+ const filterActive=!!qText||cat!=="all";
+ const results=document.getElementById("giftResults");
+ if(results){const label=filtered.length+" cadeau"+(filtered.length===1?"":"x")+(filterActive?" pour ces filtres":" dans la liste");if(results.textContent!==label)results.textContent=label;}
+ document.getElementById("clearGiftSearch").hidden=!filterActive;
+ const expanded=new Set([...grid.querySelectorAll(".ui-gift-tools[open]")].map(x=>x.closest("[data-gift-target]")?.dataset.giftTarget));
  grid.innerHTML="";
  if(!filtered.length)grid.innerHTML='<div class="empty"><span aria-hidden="true" style="font-size:32px">🎁</span><p>Aucun cadeau ne correspond à ta recherche.</p><p style="font-size:13px">Essaie un autre mot, ou efface la recherche pour revoir toute la liste.</p></div>';
  filtered.forEach(g=>{
-   const who=reservations[g.id],card=document.createElement("article");card.className="card";
+   const who=reservations[g.id],card=document.createElement("article");card.className="card";card.dataset.giftTarget=String(g.id);
    const shops=shoppingLinks(g);const imageUrl=productImageUrl(g);
    const target=Number(g.targetAmount||0),funded=Number(g.contributedAmount||0),remaining=Math.max(Number(g.remainingAmount||0),0);
    const pct=target>0?Math.min(100,funded/target*100):0;
    const fundingHtml=target>0?'<div class="gift-funding"><div><strong>'+escapeHtml(uiText("gift_funding_label","💶 Financement"))+'</strong> · '+funded.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+' € / '+target.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+' €</div><div class="funding-bar"><span style="width:'+pct+'%"></span></div><div class="funding-meta"><span>'+ (remaining>0?remaining.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+' € restant(s)': 'Objectif atteint') +'</span><span>'+Number(g.contributionCount||0)+' participation(s) · '+Number(g.participantCount||0)+' participant(s)</span></div>'+(g.fundingNote?'<div class="form-note">'+escapeHtml(g.fundingNote)+'</div>':"")+(g.allowContributions&&remaining>0&&!who?'<button class="gift-contribute" type="button">'+escapeHtml(uiText("gift_participate_label","💶 Participer à ce cadeau"))+'</button>':"")+(g.allowContributions&&Number(g.myContributionCount||0)>0&&!who?'<button class="gift-manage-contrib" type="button">'+escapeHtml(uiText("gift_manage_label","💶 Mes participations"))+'</button>':"")+'</div>':'';
    const reserveHtml=who?'<div class="reserved">Réservé par : '+escapeHtml(who)+'</div><button class="link unreserve" style="width:100%;margin-top:8px">'+escapeHtml(uiText("gift_unreserve_label","Déréserver"))+'</button>':(g.allowReservation&&funded<=0?'<button class="reserve">'+escapeHtml(uiText("gift_reserve_label","Réserver"))+'</button>':"");
    card.innerHTML=`
-<div class="image-wrap"><img class="product-image" src="${escapeHtml(imageUrl)}" alt="Image de ${escapeHtml(g.title)} — ${escapeHtml(g.desc)}" loading="lazy" onerror="this.style.display='none'"><div class="image-label" data-site-ui="gift_image_auto_label">Image auto · nom + légende</div></div><button class="ai-search image-search" type="button">${escapeHtml(uiText("gift_image_label","🖼️ Chercher les images liées"))}</button>
-<div class="top"><div class="cat">${escapeHtml(g.cat)}</div><div class="title">${escapeHtml(g.title)}</div><div class="desc">${escapeHtml(g.desc)}</div><div class="shop-title" data-site-ui="gift_search_title">🛒 Recherche intelligente</div><button class="compare-search compare-offers" type="button">${escapeHtml(uiText("gift_compare_label","🔎 Comparer les prix et vérifier les sites disponibles"))}</button><button class="ai-search ai-web-search" type="button">${escapeHtml(uiText("gift_ai_label","🤖 Chercher sur le Web avec l’IA"))}</button><a class="ai-search ai-perplexity-link" href="${escapeHtml(aiSearchUrl(g))}" target="_blank" rel="noopener noreferrer">🤖 Demander à Perplexity</a><div class="ai-note">Perplexity s’ouvre avec une requête déjà préparée pour ce cadeau. Les résultats détaillés de la recherche intégrée restent affichés ici.</div><div class="ai-results"></div><div class="shop-links">${shops.map(shop=>'<a class="'+escapeHtml(shop.cls||"")+'" href="'+escapeHtml(shop.url||"#")+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(shop.label||"Ouvrir")+'</a>').join("")}</div><div class="offer-note" data-site-ui="gift_offer_note">Les offres sont recherchées directement chez les vendeurs. Le prix et le stock peuvent changer.</div>${fundingHtml}</div>
-<div class="bottom"><div class="price">${escapeHtml(g.price)} <small>prix indicatif</small></div><div class="row">${reserveHtml}<button class="link copy-gift">${escapeHtml(uiText("gift_copy_label","Copier"))}</button></div></div>`;
+${imageUrl?`<div class="image-wrap"><img class="product-image" src="${escapeHtml(imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.image-wrap').hidden=true"></div>`:""}
+<div class="top"><div class="cat">${escapeHtml(g.cat)}</div><div class="title" tabindex="-1">${escapeHtml(g.title)}</div><div class="desc">${escapeHtml(g.desc)}</div>${fundingHtml}</div>
+<details class="ui-gift-tools" ${expanded.has(String(g.id))?"open":""}><summary>${escapeHtml(uiText("gift_search_title","Comparer et rechercher"))}</summary><button class="ai-search image-search" type="button">${escapeHtml(uiText("gift_image_label","Chercher des images"))}</button><button class="compare-search compare-offers" type="button">${escapeHtml(uiText("gift_compare_label","🔎 Comparer les prix et vérifier les sites disponibles"))}</button><button class="ai-search ai-web-search" type="button">${escapeHtml(uiText("gift_ai_label","🤖 Chercher sur le Web avec l’IA"))}</button><a class="ai-search ai-perplexity-link" href="${escapeHtml(aiSearchUrl(g))}" target="_blank" rel="noopener noreferrer">🤖 Demander à Perplexity</a><div class="ai-note">Perplexity s’ouvre avec une requête déjà préparée pour ce cadeau. Les résultats détaillés de la recherche intégrée restent affichés ici.</div><div class="ai-results"></div><div class="shop-links">${shops.map(shop=>'<a class="'+escapeHtml(shop.cls||"")+'" href="'+escapeHtml(shop.url||"#")+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(shop.label||"Ouvrir")+'</a>').join("")}</div><div class="offer-note" data-site-ui="gift_offer_note">Les offres sont recherchées directement chez les vendeurs. Le prix et le stock peuvent changer.</div></details>
+<div class="bottom"><div class="price">${escapeHtml(g.price)} <small>prix indicatif</small></div><div class="row">${reserveHtml}<button class="link copy-gift">${escapeHtml(uiText("gift_copy_label","Copier le lien"))}</button></div></div>`;
    const contribBtn=card.querySelector(".gift-contribute");if(contribBtn)contribBtn.addEventListener("click",()=>contributeToGift(g));const manageContribBtn=card.querySelector(".gift-manage-contrib");if(manageContribBtn)manageContribBtn.addEventListener("click",()=>manageMyGiftContributions(g,card));
    card.querySelector(".compare-offers").addEventListener("click",()=>runAiSearch(g,card,"compare"));
    card.querySelector(".ai-web-search").addEventListener("click",()=>runAiSearch(g,card,"search"));
    if(aiCache.has(g.id))restoreAiResult(g,card);
    card.querySelector(".image-search").addEventListener("click",()=>window.open(imageSearchUrl(g),"_blank","noopener"));
    const reserve=card.querySelector(".reserve");if(reserve)reserve.addEventListener("click",()=>reserveGift(g.id));
-   card.querySelector(".copy-gift").addEventListener("click",()=>{navigator.clipboard?.writeText(location.href+"#"+g.id);showToast("Lien copié.")});
+   card.querySelector(".copy-gift").addEventListener("click",()=>copyGuestText(guestShareUrl(g.id),"✓ Lien du cadeau copié."));
    if(who){const un=card.querySelector(".unreserve");if(un)un.addEventListener("click",()=>unreserveGift(g.id,who))}
    grid.appendChild(card);
  });
@@ -1622,7 +1650,14 @@ function render(){
 
 search.addEventListener("input",()=>{if(authorized)render()});
 category.addEventListener("change",()=>{if(authorized)render()});
-document.getElementById("shareBtn").addEventListener("click",async()=>{const data={title:"Liste d’Ethan — Noël & Anniversaire 2026",url:location.href};if(navigator.share){try{await navigator.share(data)}catch{}}else{await navigator.clipboard?.writeText(location.href);showToast("Lien copié.")}});
+document.getElementById("shareBtn").addEventListener("click",async()=>{
+ const data={title:document.getElementById("siteHeroTitle").textContent.trim(),url:guestShareUrl()};
+ if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e?.name==="AbortError")return;}}
+ await copyGuestText(data.url,"✓ Lien de la liste copié.");
+});
+document.getElementById("clearGiftSearch").addEventListener("click",()=>{
+ if(!authorized)return;search.value="";category.value="all";render();search.focus();
+});
 document.getElementById("resetBtn").addEventListener("click",async()=>{if(!authorized){showToast("Entre d’abord ton code d’invitation.");return}showToast("Actualisation…");await loadGiftCatalog();await loadReservations();showToast("Liste actualisée.")});
 accessForm.addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("accessButton");if(btn?.disabled)return;const previous=btn?.textContent||"Accéder à la liste";if(btn){btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Vérification…";}try{await unlockSite(accessInput.value)}finally{if(btn){btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent=previous;}}});
 document.getElementById("changeCodeBtn")?.addEventListener("click",()=>{
@@ -1643,7 +1678,7 @@ document.getElementById("redoCodeBtn")?.addEventListener("click",()=>{
 document.getElementById("copyOwnCodeBtn")?.addEventListener("click",async()=>{
   if(!accessCode){showToast("Aucun code actif.");return}
   try{await navigator.clipboard.writeText(accessCode);showToast("Ton code est copié.")}
-  catch{showToast("Copie automatique impossible : maintien le doigt sur le code pour le copier.")}
+  catch{showToast("Copie automatique impossible : maintiens le doigt sur le code pour le copier.")}
 });
 document.getElementById("fundraiserForm").addEventListener("submit",submitFundraiser);
 document.getElementById("fundraiserSelect").addEventListener("change",loadContributions);
@@ -1653,6 +1688,7 @@ document.getElementById("ideaForm").addEventListener("submit",submitIdea);
 document.getElementById("messageForm").addEventListener("submit",submitMessage);
 document.getElementById("accessRequestForm")?.addEventListener("submit",submitAccessRequest);
 const params=new URLSearchParams(location.search);
+const sharedGiftId=params.get("cadeau")||"";
 const legacyUrlCode=params.get("code")||params.get("access_code");
 const fragment=new URLSearchParams((location.hash||"").replace(/^#/,""));
 const fragmentCode=fragment.get("code")||fragment.get("access_code");
@@ -1815,4 +1851,10 @@ ready(()=>{
   obs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 });
 })();
-</script></body></html>
+</script><style>
+.ui-field-label{font-size:.91rem;font-weight:750;line-height:1.35;margin:0}
+.ui-skip{position:fixed;top:12px;left:12px;z-index:9999;padding:10px 14px;background:#fff;color:#17192a;border:2px solid #5856b7;border-radius:9px;transform:translateY(-200%)}.ui-skip:focus{transform:none}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5144bc;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hero:has(+ main.locked) :is(#resetBtn,#redoCodeBtn),#ownCodeBadge[hidden]{display:none!important}.image-wrap[hidden]{display:none!important}.ui-gift-tools{margin:0 14px 10px;min-width:0}.ui-gift-tools summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:#393280;line-height:1.4}.ui-gift-tools .ai-search,.ui-gift-tools .compare-search{margin-top:5px}.ui-gift-tools a,.ui-gift-tools button{overflow-wrap:anywhere}#clearGiftSearch{min-height:44px;white-space:normal;padding:7px 12px}#clearGiftSearch[hidden]{display:none!important}.ui-results{margin:0 0 10px;color:var(--muted);font-size:.89rem}.card[data-gift-target]{scroll-margin-top:90px}.card[data-gift-target] .desc{min-height:0}.card[data-gift-target] .title:focus{outline:2px solid #5144bc;outline-offset:3px}.access-form .ui-field-label{grid-column:1/-1}#toast{z-index:10020;max-width:calc(100vw - 24px);overflow-wrap:anywhere}</style>
+</body></html>

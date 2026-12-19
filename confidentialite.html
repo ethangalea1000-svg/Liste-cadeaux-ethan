@@ -75,13 +75,14 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 <header><div class="wrap"><a class="back" href="index.html">← Retour à la liste</a><h1>🔒 Confidentialité</h1><div>Informations sur les données personnelles et leur utilisation sur ce site.</div></div></header>
 
 <main class="wrap" id="privacyMain">
+<nav class="ui-privacy-nav" aria-label="Accès rapide à la page de confidentialité"><strong>Aller directement à</strong><div><a href="#privacy-data">Données collectées</a><a href="#privacy-access">Codes d’accès</a><a href="#privacy-view">Visibilité</a><a href="#privacy-cookies">Cookies et stockage</a><a href="#privacy-delete">Suppression</a><a href="#privacy-rights">Tes droits</a></div></nav>
 <section class="card">
 <h2>1. À quoi sert cette page ?</h2>
 <p>Cette page décrit, de manière adaptée à ce projet personnel, quelles informations peuvent être demandées, enregistrées ou transmises lorsque tu utilises la liste de cadeaux, les demandes d’accès, la communauté, les modules d’anniversaire ou l’extension associée.</p>
 <div class="note"><strong>Important :</strong> cette page est une information sur le fonctionnement actuel du projet. Elle ne constitue pas, à elle seule, une garantie de conformité juridique complète. Pour une question concernant un mineur, un parent ou un responsable légal, il est préférable de demander conseil à un adulte responsable et, si nécessaire, à un professionnel compétent.</div>
 </section>
 
-<section class="card">
+<section class="card" id="privacy-data">
 <h2>2. Quelles données peuvent être collectées ?</h2>
 <ul>
 <li><strong>Identité affichée :</strong> le prénom ou nom utilisé sur la liste peut être demandé pour certaines réservations, participations, idées, suggestions, messages ou publications.</li>
@@ -97,7 +98,7 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 </ul>
 </section>
 
-<section class="card">
+<section class="card" id="privacy-access">
 <h2>3. Comment fonctionnent les codes d’accès ?</h2>
 <p>Le catalogue privé n’est chargé qu’après vérification d’un code d’accès actif. Un code peut être partagé avec une personne invitée et peut être désactivé depuis l’administration.</p>
 <p>Lorsqu’une demande d’accès est approuvée, l’administration peut créer un code et un lien de partage associés. La demande elle-même n’accorde pas automatiquement l’accès.</p>
@@ -117,7 +118,7 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 </ul>
 </section>
 
-<section class="card">
+<section class="card" id="privacy-view">
 <h2>5. Qui peut voir les informations ?</h2>
 <p>Les informations ne sont pas toutes publiques.</p>
 <ul>
@@ -161,7 +162,7 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 <p>La préférence de « cookies » affichée par l’extension correspond à ce choix de télémétrie : elle ne sert pas à installer de la publicité personnalisée.</p>
 </section>
 
-<section class="card">
+<section class="card" id="privacy-cookies">
 <h2>8. Cookies et stockage local</h2>
 <p>Le site utilise des mécanismes standards du navigateur lorsque cela est nécessaire à son fonctionnement. Il peut notamment utiliser le stockage de session pour conserver temporairement certains états de navigation ou de connexion.</p>
 <p>Le fonctionnement actuel ne décrit pas de revente de données ni de publicité personnalisée intégrée à la liste.</p>
@@ -187,7 +188,7 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 <p>Une demande concernant les données d’un mineur peut également être formulée par son parent ou responsable légal, selon la situation et les règles applicables.</p>
 </section>
 
-<section class="card">
+<section class="card" id="privacy-delete">
 <h2>12. Suppression et modification</h2>
 <p>Le site prévoit différentes fonctions de suppression ou de modification, parfois avec vérification du prénom utilisé, pour certaines réservations, participations, idées, suggestions ou publications.</p>
 <p>Les informations qui ne peuvent pas être modifiées directement depuis l’interface peuvent faire l’objet d’une demande adressée au responsable du site avec suffisamment d’éléments pour identifier la donnée concernée.</p>
@@ -201,7 +202,7 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 <p>Le responsable doit compléter et appliquer un calendrier de conservation cohérent avec les finalités réelles du projet.</p>
 </section>
 
-<section class="card">
+<section class="card" id="privacy-rights">
 <h2>14. Vos droits</h2>
 <p>Selon la situation et les règles applicables, une personne peut notamment disposer de droits concernant l’accès, la rectification, l’effacement, la limitation du traitement ou l’opposition à certains traitements de ses données.</p>
 <p>Pour une demande concernant les données utilisées par ce projet, contacte le responsable du site avec les informations permettant d’identifier la donnée concernée. En France, la <a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">CNIL</a> fournit également des informations générales sur les droits relatifs aux données personnelles.</p>
@@ -222,5 +223,11 @@ footer{max-width:900px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font
 
 <footer><a href="index.html">🎁 Liste des cadeaux</a> · <a href="communaute.html">💬 Communauté</a> · <a href="MENTIONS_LEGALES.md">Mentions légales</a> · <a href="SECURITY.md">Sécurité</a></footer>
 <div style="text-align:center;color:#8a90a3;font-size:10px;padding:8px">Interface mobile • 2026.09.26</div>
-<script src="./hydra-audio.js" defer></script></body>
+<script src="./hydra-audio.js" defer></script><style>
+.ui-field-label{font-size:.91rem;font-weight:750;line-height:1.35;margin:0}
+.ui-skip{position:fixed;top:12px;left:12px;z-index:9999;padding:10px 14px;background:#fff;color:#17192a;border:2px solid #5856b7;border-radius:9px;transform:translateY(-200%)}.ui-skip:focus{transform:none}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5144bc;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+ .ui-privacy-nav{background:#fff;color:#151827;border:1px solid #dce1ee;border-radius:16px;margin:0 0 14px;padding:14px}.ui-privacy-nav div{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.ui-privacy-nav a{padding:7px 10px;min-height:40px;display:flex;align-items:center;border:1px solid #cbd2e6;border-radius:8px;color:#332b88}.card[id]{scroll-margin-top:12px}</style>
+</body>
 </html>

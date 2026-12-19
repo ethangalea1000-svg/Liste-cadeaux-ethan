@@ -80,14 +80,14 @@
 
 .skip-link{position:fixed;left:12px;top:12px;z-index:9999;transform:translateY(-180%);padding:10px 14px;border-radius:10px;background:#fff;color:#17192a;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}.skip-link:focus{transform:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8f92ff;outline-offset:2px}.send,.reaction{min-height:44px}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}\n</style>
 </head>
-<body><a class="skip-link" href="#communityContent">Aller directement à la communauté</a>
-<header class="hero"><div class="wrap hero-row"><div><strong>💬 Communauté</strong><div style="margin-top:6px;color:#e8e9f2">Discutez, partagez vos idées et réagissez aux messages.</div></div><a class="back" href="index.html">← Liste</a></div></header>
+<body><a class="skip-link" href="#communityContentMain">Aller directement à la communauté</a>
+<header class="hero"><div class="wrap hero-row"><div><h1 class="ui-community-title">Communauté</h1><div style="margin-top:6px;color:#e8e9f2">Discutez, partagez vos idées et réagissez aux messages.</div></div><a class="back" href="index.html">← Liste</a></div></header>
 <main class="wrap" id="communityContentMain">
 <section id="accessGate" class="panel" style="max-width:620px;margin:24px auto">
 <h2>🔐 Communauté privée</h2>
 <p class="note">Entre ton code d’invitation pour accéder à la discussion. Ton identité est récupérée automatiquement depuis ce code.</p>
 <form id="accessForm" class="form">
-<input id="accessCodeInput" type="password" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="64" autocomplete="one-time-code" aria-label="Code d’invitation" placeholder="Code d’invitation *" required>
+<label class="ui-field-label" for="accessCodeInput">Code d’invitation</label><input id="accessCodeInput" type="password" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="64" autocomplete="one-time-code" aria-label="Code d’invitation" placeholder="Code d’invitation *" required>
 <button class="send" type="submit">Accéder à la communauté</button>
 </form>
 <div id="accessStatus" class="note" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -97,11 +97,11 @@
 <h2>Écrire un message</h2>
 <div class="note">👤 Identité automatique : <strong id="identity"></strong></div>
 <form id="postForm" class="form">
-<textarea id="message" maxlength="500" required placeholder="Ton message *"></textarea>
-<input id="link" type="url" maxlength="500" placeholder="Lien (optionnel)">
+<label class="ui-field-label" for="message">Ton message</label><textarea id="message" maxlength="500" required placeholder="Ton message *"></textarea>
+<label class="ui-field-label" for="link">Lien, facultatif</label><input id="link" type="url" maxlength="500" placeholder="Lien (optionnel)">
 <label class="sr-only" for="files">Fichiers à joindre</label><input id="files" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.csv,.rtf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.7z">
-<div class="note">Images, GIF, vidéos, PDF et documents courants. 6 Mo maximum par fichier. N’envoie pas de document privé ou sensible.</div>
-<button class="send" type="submit">Publier</button>
+<div class="note">Images, GIF, vidéos, PDF et documents courants. 5 pièces jointes maximum, 6 Mo par fichier. N’envoie pas de document privé ou sensible.</div>
+<button class="send" type="submit">Publier</button><p class="ui-post-status" id="postStatus" role="status" aria-atomic="true"></p>
 <div class="note">Les messages sont visibles par les personnes autorisées. Ton identité est ajoutée automatiquement à partir de ton code.</div>
 </form>
 </section>
@@ -209,6 +209,9 @@ function communityAttachmentPath(a){
   if(i<0)return "";
   try{return decodeURIComponent(raw.slice(i+marker.length))}catch(_){return raw.slice(i+marker.length)}
 }
+function webPostUrl(value){
+  try{const parsed=new URL(value);return ["https:","http:"].includes(parsed.protocol)&&!parsed.username&&!parsed.password?parsed.href:"";}catch{return "";}
+}
 async function load(){
   if(!accessCode)return;
   try{
@@ -240,7 +243,8 @@ async function load(){
           ?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img class="attachment-img" src="'+esc(url)+'" alt="'+esc(a.name||"image")+'"></a>'
           :'<a class="attachment-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">📎 '+esc(a.name||"Fichier")+'</a>';
       }).join("");
-      const linkHtml=p.link?'<div class="post-link">🔗 <a href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">'+esc(p.link)+'</a></div>':"";
+      const link=webPostUrl(p.link);
+      const linkHtml=link?'<div class="post-link">🔗 <a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(link)+'</a></div>':"";
       const count=e=>Number(p[e]||0);
       box.innerHTML='<div class="meta"><strong>'+esc(p.name)+'</strong> · '+new Date(p.created_at).toLocaleString("fr-FR")+
         '</div><div class="message">'+esc(p.message)+'</div>'+linkHtml+
@@ -288,13 +292,22 @@ async function deletePost(postId){
 document.getElementById("postForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const message=document.getElementById("message").value.trim();
-  const link=document.getElementById("link").value.trim();
+  const linkInput=document.getElementById("link");
+  const rawLink=linkInput.value.trim();
+  const link=webPostUrl(rawLink);
+  const button=e.currentTarget.querySelector("button[type=submit]");
+  const status=document.getElementById("postStatus");
+  if(button.disabled)return;
+  status.textContent="";
+  if(rawLink&&!link){status.textContent="Utilise un lien commençant par https:// ou http://.";linkInput.focus();return;}
   const files=[...document.getElementById("files").files];
   if(!message)return;
   if(files.length>5){showToast("Maximum 5 fichiers par message.");return}
   if(files.some(file=>file.size>6*1024*1024)){showToast("Chaque fichier doit faire au maximum 6 Mo.");return}
   const allowedMime=/^(image\/|video\/|audio\/|application\/pdf$|text\/(plain|csv)$|application\/(rtf|zip|x-7z-compressed|msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)))$/i;
   if(files.some(file=>file.type && !allowedMime.test(file.type))){showToast("Type de fichier non autorisé.");return}
+  button.disabled=true;button.setAttribute("aria-busy","true");status.textContent="Envoi en cours…";
+  try{
   const attachments=[];
   for(const file of files){
     const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
@@ -311,7 +324,7 @@ document.getElementById("postForm").addEventListener("submit",async e=>{
     if(!up.ok){
       const detail=await up.text();
       console.error("Storage upload",up.status,detail);
-      showToast("Upload impossible pour "+file.name);
+      status.textContent="Impossible d’envoyer "+file.name+". Le message est conservé.";
       return;
     }
     attachments.push({
@@ -320,7 +333,6 @@ document.getElementById("postForm").addEventListener("submit",async e=>{
       path:path
     });
   }
-  try{
     await rpc("create_private_community_post",{
       p_code:accessCode,
       p_message:message,
@@ -328,12 +340,12 @@ document.getElementById("postForm").addEventListener("submit",async e=>{
       p_attachments:attachments
     });
     document.getElementById("postForm").reset();
-    showToast("Message publié.");
+    status.textContent="✓ Message publié.";
     load();
   }catch(e){
     console.error(e);
-    showToast("Impossible de publier le message.");
-  }
+    status.textContent="Impossible de publier le message. Ta saisie est conservée.";
+  }finally{button.disabled=false;button.removeAttribute("aria-busy");}
 });
 document.getElementById("accessForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -353,5 +365,11 @@ setInterval(()=>{if(accessCode)load()},5000);
 </script>
 <footer style="max-width:1100px;margin:30px auto;padding:0 20px 30px;color:#6b7280;font-size:13px"><a href="index.html">🎁 Liste des cadeaux</a> · <a href="confidentialite.html">🔒 Confidentialité & données personnelles</a> · <a href="MENTIONS_LEGALES.md">Mentions légales</a> · <a href="SECURITY.md">Sécurité</a> · <a href="POLITIQUE_COOKIES.md">Cookies</a></footer>
 <div style="text-align:center;color:#8a90a3;font-size:10px;padding:8px">Interface mobile • 2026.09.25</div>
-<script src="./hydra-audio.js" defer></script></body>
+<script src="./hydra-audio.js" defer></script><style>
+.ui-field-label{font-size:.91rem;font-weight:750;line-height:1.35;margin:0}
+.ui-skip{position:fixed;top:12px;left:12px;z-index:9999;padding:10px 14px;background:#fff;color:#17192a;border:2px solid #5856b7;border-radius:9px;transform:translateY(-200%)}.ui-skip:focus{transform:none}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5144bc;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+ .ui-community-title{font-size:clamp(1.55rem,5vw,2rem);margin:0;line-height:1.1}.ui-post-status:empty{display:none}.ui-post-status{margin:0;font-weight:650}.send[disabled]{opacity:.7;cursor:wait}.attachment-link,.post-link{overflow-wrap:anywhere}</style>
+</body>
 </html>

@@ -10,14 +10,15 @@
 </style>
 </head>
 <body>
+<a class="ui-skip" href="#extensionMain">Aller au contenu</a>
 <header class="hero"><div class="wrap"><a href="index.html" style="color:#fff">← Retour à la liste</a><h1>🧩 Extension Chrome / Edge</h1><div>« Mes données — Liste d’Ethan » · version 1.2.0</div></div></header>
-<main class="wrap">
+<main class="wrap" id="extensionMain">
 <section class="card">
 <h2>⚡ Installation simplifiée</h2>
 <p id="browserHint">Détection de ton navigateur…</p>
 <div class="install-grid">
   <div class="install-card"><strong>1. Télécharger</strong><p>Le dépôt complet contient directement le dossier de l’extension.</p><a class="btn" href="https://github.com/ethangalea1000-svg/Liste-cadeaux-ethan/archive/refs/heads/main.zip" target="_blank" rel="noopener">Télécharger le ZIP</a></div>
-  <div class="install-card"><strong>2. Ouvrir les extensions</strong><p id="extensionUrlText">Le navigateur bloque l’ouverture automatique de cette page interne depuis un site web.</p><button class="btn" id="openExtensions">📋 Copier l’adresse</button><div id="copyStatus" class="step" style="display:none;margin-top:8px"></div></div>
+  <div class="install-card"><strong>2. Ouvrir les extensions</strong><p id="extensionUrlText">Le navigateur bloque l’ouverture automatique de cette page interne depuis un site web.</p><button class="btn" id="openExtensions">📋 Copier l’adresse</button><div id="copyStatus" role="status" aria-live="polite" aria-atomic="true" class="step" style="display:none;margin-top:8px"></div></div>
 </div>
 <div class="note" style="margin-top:12px"><strong>Après extraction :</strong> active <strong>Mode développeur</strong> → <strong>Charger l’extension non empaquetée</strong> → choisis le dossier <code>extension</code>.</div>
 </section>
@@ -46,13 +47,14 @@
 </section>
 
 <section class="card">
-<h2>🛠️ Étapes manuelles</h2>
+<details><summary class="ui-details-title">Étapes manuelles de l’installation</summary>
 <div class="step"><strong>1.</strong> Télécharge le ZIP ci-dessus et extrais-le.</div>
 <div class="step"><strong>2.</strong> Ouvre la page des extensions.</div>
 <div class="step"><strong>3.</strong> Active <strong>Mode développeur</strong>.</div>
 <div class="step"><strong>4.</strong> Clique sur <strong>Charger l’extension non empaquetée</strong>.</div>
 <div class="step"><strong>5.</strong> Sélectionne le dossier <code>extension</code>.</div>
 <div class="step"><strong>6.</strong> Épingle « Mes données — Liste d’Ethan » avec l’icône puzzle.</div>
+</details>
 </section>
 
 <section class="card">
@@ -75,10 +77,16 @@ document.getElementById("openExtensions").addEventListener("click",async()=>{
     await navigator.clipboard.writeText(url);
     status.textContent="✅ Adresse copiée. Colle-la dans la barre d’adresse du navigateur puis appuie sur Entrée.";
   }catch{
-    status.textContent="➡️ Copie manuelle : "+url;
+    status.textContent="Copie automatique impossible. Sélectionne cette adresse : "+url;
   }
   status.style.display="block";
 });
 </script>
-<script src="./hydra-audio.js" defer></script></body>
+<script src="./hydra-audio.js" defer></script><style>
+.ui-field-label{font-size:.91rem;font-weight:750;line-height:1.35;margin:0}
+.ui-skip{position:fixed;top:12px;left:12px;z-index:9999;padding:10px 14px;background:#fff;color:#17192a;border:2px solid #5856b7;border-radius:9px;transform:translateY(-200%)}.ui-skip:focus{transform:none}
+:where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5144bc;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+ .ui-details-title{font-weight:750;cursor:pointer;padding:8px 0;font-size:1.05rem}#copyStatus{overflow-wrap:anywhere}</style>
+</body>
 </html>
