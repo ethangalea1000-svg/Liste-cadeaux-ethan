@@ -101,31 +101,53 @@
     <h2 style="margin-top:0">🔐 Accès administration</h2>
     <p style="color:var(--muted);line-height:1.5">Entre le code d’un accès marqué <strong>administrateur</strong> pour ouvrir le panneau.</p>
     <form id="adminLoginForm" style="display:grid;gap:10px;margin-top:14px">
-      <input id="adminCodeInput" type="password" maxlength="64" autocomplete="off" placeholder="Code administrateur *" required>
+      <label class="ui-code-label" for="adminCodeInput">Code administrateur</label>
+          <input id="adminCodeInput" type="password" maxlength="64" autocomplete="off" placeholder="Code administrateur *" required>
       <button class="btn primary" type="submit">Accéder au panneau</button>
     </form>
     <div id="adminStatus" class="admin-status" aria-live="polite"></div>
   </div>
 </section>
 <section id="dashboard" class="hidden">
+<nav class="tabs ui-sections" aria-label="Sections du centre de gestion">
+<div class="ui-section-grid">
+<button type="button" aria-controls="pending" class="tab active" data-tab="pending">À valider</button>
+<button type="button" aria-controls="gifts" class="tab" data-tab="gifts">Cadeaux</button>
+<button type="button" aria-controls="access" class="tab" data-tab="access">Accès</button>
+<button type="button" aria-controls="people" class="tab" data-tab="people">Personnes</button>
+<button type="button" aria-controls="messages" class="tab" data-tab="messages">Messages</button>
+<button type="button" aria-controls="hydra" class="tab" data-tab="hydra">Hydra</button>
+</div>
+<details><summary>Autres outils de gestion<span class="ui-section-current"></span></summary>
+<div class="ui-section-group"><p class="ui-section-group-title">Le site et la fête</p><div class="ui-section-grid">
+<button type="button" aria-controls="site" class="tab" data-tab="site">Site</button>
+<button type="button" aria-controls="birthday" class="tab" data-tab="birthday">Anniversaire</button>
+<button type="button" aria-controls="extension" class="tab" data-tab="extension">Extension</button>
+</div></div>
+<div class="ui-section-group"><p class="ui-section-group-title">Échanges et participations</p><div class="ui-section-grid">
+<button type="button" aria-controls="ideas" class="tab" data-tab="ideas">Idées</button>
+<button type="button" aria-controls="community" class="tab" data-tab="community">Communauté</button>
+<button type="button" aria-controls="contributions" class="tab" data-tab="contributions">Participations</button>
+<button type="button" aria-controls="gift-contributions" class="tab" data-tab="gift-contributions">Participations cadeaux</button>
+<button type="button" aria-controls="fundraisers" class="tab" data-tab="fundraisers">Cagnottes</button>
+</div></div>
+<div class="ui-section-group"><p class="ui-section-group-title">Suivi</p><div class="ui-section-grid">
+<button type="button" aria-controls="activity" class="tab" data-tab="activity">Journal & statistiques</button>
+</div></div>
+</details>
+</nav>
   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" onclick="showAnnouncement()">📢 Faire une annonce</button><a class="btn primary" href="hydra-interactive.html">⌁ HYDRA INTERACTIVE</a><button class="btn" onclick="activateTab('hydra');loadAccessCodes()">🧩 Voir Hydra</button><button class="btn" onclick="showDiagnostic()">🔧 Tester Supabase</button><button class="btn admin-signout" onclick="adminLogout()">Se déconnecter</button></div>
-<div id="announcementBox" class="panel hidden" style="margin-top:12px"><div class="section-head"><h2>📢 Nouvelle annonce</h2><button class="btn" onclick="hideAnnouncement()">Fermer</button></div><div style="display:grid;gap:10px"><input id="announcementMessage" maxlength="500" placeholder="Texte de l’annonce…"><input id="announcementLink" maxlength="500" placeholder="Lien facultatif (https://…)"><div class="actions"><button class="btn primary" onclick="publishAnnouncement()">Publier l’annonce</button></div></div></div><div class="stats">
+<div id="announcementBox" class="panel hidden" style="margin-top:12px"><div class="section-head"><h2>📢 Nouvelle annonce</h2><button class="btn" onclick="hideAnnouncement()">Fermer</button></div><div style="display:grid;gap:10px"><input id="announcementMessage" maxlength="500" placeholder="Texte de l’annonce…"><input id="announcementLink" maxlength="500" placeholder="Lien facultatif (https://…)"><div class="actions"><button class="btn primary" onclick="publishAnnouncement()">Publier l’annonce</button></div></div></div><details class="ui-stats"><summary>Chiffres clés du site</summary>
+<div class="stats">
     <div class="stat"><b id="countSuggestions">0</b><span>À valider</span></div>
     <div class="stat"><b id="countMessages">0</b><span>Messages</span></div>
     <div class="stat"><b id="countIdeas">0</b><span>Idées</span></div>
     <div class="stat"><b id="countContributions">0</b><span>Participations</span></div>
     <div class="stat"><b id="countCommunity">0</b><span>Communauté</span></div><div class="stat"><b id="countActivity">0</b><span>Actions enregistrées</span></div><div class="stat"><b id="countVisits">0</b><span>Visites enregistrées</span></div><div class="stat"><b id="countPeople">0</b><span>Personnes</span></div><div class="stat"><b id="countGifts">0</b><span>Cadeaux</span></div><div class="stat"><b id="countAccess">0</b><span>Accès actifs</span></div><div class="stat"><b id="countAccessRequests">0</b><span>Demandes d'accès</span></div>
   </div>
+</details>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="pending">À valider</button>
-    <button class="tab" data-tab="messages">Messages</button>
-    <button class="tab" data-tab="people">👥 Personnes</button><button class="tab" data-tab="gifts">🎁 Cadeaux</button><button class="tab" data-tab="access">🔑 Accès</button><button class="tab" data-tab="hydra">🧩 Hydra</button><button class="tab" data-tab="site">⚙️ Site</button><button class="tab" data-tab="birthday">🎂 Anniversaire</button><button class="tab" data-tab="extension">📡 Extension</button><button class="tab" data-tab="gift-contributions">💶 Participations cadeaux</button>
-    <button class="tab" data-tab="ideas">Idées</button>
-    <button class="tab" data-tab="contributions">Participations</button>
-    <button class="tab" data-tab="community">Communauté</button>
-    <button class="tab" data-tab="fundraisers">Cagnottes</button><button class="tab" data-tab="activity">Journal & statistiques</button>
-  </nav>
+  
 
   <section id="pending" class="section active"><div class="section-head"><h2>Suggestions à valider</h2><button class="btn" onclick="refreshAll()">↻ Actualiser</button></div><div id="suggestions" class="list"></div></section>
   <section id="people" class="section"><div class="section-head"><div><h2>👥 Personnes</h2><div class="meta">Toutes les personnes ayant déjà un accès créé apparaissent ici, même sans profil complété.</div></div><button class="btn" onclick="loadPeople()">↻ Actualiser</button></div><div id="peopleList" class="list"></div></section>
@@ -336,7 +358,7 @@
 </main>
 <footer style="max-width:1100px;margin:30px auto;padding:0 20px 30px;color:#6b7280;font-size:13px"><a href="index.html">🎁 Liste des cadeaux</a> · <a href="communaute.html">💬 Communauté</a> · <a href="confidentialite.html">🔒 Confidentialité & données personnelles</a> · <a href="extension.html">🧩 Extension</a> · <a href="MENTIONS_LEGALES.md">Mentions légales</a> · <a href="SECURITY.md">Sécurité</a> · <a href="POLITIQUE_COOKIES.md">Cookies</a></footer>
 <div id="diagnostic" class="panel" style="margin:20px 0;display:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong>🔧 Diagnostic Supabase</strong><div id="diagnosticStatus" class="meta" style="margin-top:4px">Prêt à tester la connexion.</div></div><button class="btn primary" onclick="runDiagnostic()">Tester la connexion</button></div><div id="diagnosticList" style="margin-top:12px"></div></div>
-<div id="buildVersion" style="text-align:center;color:#8a90a3;font-size:10px;padding:8px">Admin 2026.09.24 • mobile</div><div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="buildVersion" style="text-align:center;color:#8a90a3;font-size:10px;padding:8px">Admin • navigation du 19/12/2026</div><div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 const SUPABASE_URL="https://ckasbsnzxgwfwfnctioe.supabase.co";
@@ -346,7 +368,20 @@ let adminCode="";
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 function date(v){return v?new Date(v).toLocaleString("fr-FR"):""}
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
+function toast(m){
+  const t=$("toast");
+  clearTimeout(t.hideTimer);
+  t.textContent=m;
+  t.classList.add("show");
+  t.hideTimer=setTimeout(()=>{t.classList.remove("show");t.textContent="";},3200);
+}
+async function copyWithStatus(text, success){
+  if(typeof text !== "string" || !text.trim()){toast("Aucun contenu à copier.");return false;}
+  try{await navigator.clipboard.writeText(text);}
+  catch{toast("Copie impossible. Réessaie ou sélectionne le texte manuellement.");return false;}
+  toast(success);
+  return true;
+}
 async function rpc(name,body){
  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",cache:"no-store",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json","x-admin-code":adminCode},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>null);
@@ -569,12 +604,12 @@ async function loadAccessRequests(){
 function copyAccessRequestLink(){
   const value=$("accessRequestResult")?.dataset.link||"";
   if(!value){toast("Aucun lien disponible.");return}
-  navigator.clipboard?.writeText(value).then(()=>toast("Lien copié."));
+  return copyWithStatus(value,"✓ Lien copié.");
 }
 function copyAccessRequestCode(){
   const value=$("accessRequestResult")?.dataset.code||"";
   if(!value){toast("Aucun code disponible.");return}
-  navigator.clipboard?.writeText(value).then(()=>toast("Code copié."));
+  return copyWithStatus(value,"✓ Code copié.");
 }
 async function approveAccessRequest(id){
  try{
@@ -766,8 +801,7 @@ function hydraAccessUrl(code,token){
   return location.origin+location.pathname.replace("admin.html","index.html")+"#code="+encodeURIComponent(code)+"&hydra="+encodeURIComponent(token);
 }
 async function copyHydraAccessLink(url){
-  try{await navigator.clipboard?.writeText(url);toast("Lien Hydra privé copié.");}
-  catch{toast("Impossible de copier le lien Hydra.");}
+  return copyWithStatus(url,"✓ Lien Hydra privé copié.");
 }
 async function createAccess(e){
  e.preventDefault();
@@ -820,8 +854,9 @@ async function deleteAccess(id){
  try{await rpc("admin_delete_access_code",{p_id:id});toast("Accès supprimé.");loadAccessCodes()}catch(e){toast(e.message)}
 }
 async function copyAccessLink(code){
+ if(!String(code||"").trim()){toast("Aucun lien disponible.");return false;}
  const url=location.origin+location.pathname.replace("admin.html","index.html")+"#code="+encodeURIComponent(code);
- await navigator.clipboard?.writeText(url);toast("Lien d’accès copié.");
+ return copyWithStatus(url,"✓ Lien d’accès copié.");
 }
 
 async function loadExtensionTelemetry(){
@@ -1084,8 +1119,7 @@ async function copyHydra(index){
     const cfg=await getBirthdayConfig(); const p=cfg.murder_party?.players?.[index];
     if(!p)return;
     const text=["DOSSIER HYDRA","Nom : "+p.name,"Rôle : "+p.role,"Fonction : "+p.function,"Tenue parfaite : "+(p.tenue_parfaite||"Non renseignée"),"Document spécial : "+p.special,"Fragment IA : "+p.fragment].join("\n");
-    await navigator.clipboard?.writeText(text);
-    toast("Dossier de "+p.name+" copié.");
+    return copyWithStatus(text,"✓ Dossier Hydra copié.");
   }catch(e){toast(e.message)}
 }
 async function loadMessages(){
@@ -1197,5 +1231,47 @@ window.addEventListener("DOMContentLoaded",async()=>{
   activateTab(sessionStorage.getItem("birthday_admin_tab")||"pending",false);
 });
 </script>
-<script src="./hydra-audio.js" defer></script></body>
+<script src="./hydra-audio.js" defer></script><style>
+:root{--ui-line:#cdd7e6;--ui-panel:#f7faff;--ui-text:#1a2945;--ui-button:#fff;--ui-active:#4235a3;--ui-hover:#e6edfa;--ui-focus:#5143bd}
+
+.ui-sections.tabs{display:block;overflow:visible;position:static;border:1px solid var(--ui-line);border-radius:16px;padding:10px;margin:12px 0 20px;background:var(--ui-panel);color:var(--ui-text);backdrop-filter:none}
+.ui-section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px}
+.ui-sections .tab{display:block;width:100%;min-width:0;min-height:44px;padding:8px 9px;white-space:normal;overflow-wrap:anywhere;font-size:.86rem;line-height:1.25;text-align:center;background:var(--ui-button);color:var(--ui-text);border-color:var(--ui-line);box-shadow:none;transform:none}
+.ui-sections .tab.active{background:var(--ui-active);color:#fff;border-color:var(--ui-active);box-shadow:none}
+.ui-sections .tab:hover:not(.active),.ui-sections details>summary:hover{background:var(--ui-hover);transform:none}
+.ui-sections :is(button,summary):focus-visible,.ui-code-label+input:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-sections details{margin-top:9px;border-top:1px solid var(--ui-line);padding-top:4px}
+.ui-sections details>summary{cursor:pointer;line-height:1.4;min-height:44px;padding:11px 8px;box-sizing:border-box;font-weight:750;border-radius:8px;color:var(--ui-text);overflow-wrap:anywhere}
+.ui-section-current{font-weight:500}
+.ui-section-group{margin:10px 0 12px}
+.ui-section-group-title{margin:0 0 6px;font-size:.79rem;line-height:1.3;font-weight:750;color:var(--ui-text)}
+.ui-code-label{font-weight:750;align-self:end;line-height:1.35}
+@media(max-width:560px){.ui-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ui-sections .tab{font-size:.82rem}}
+.ui-stats{margin:12px 0}.ui-stats>summary{font-weight:750;cursor:pointer;min-height:44px;display:list-item;padding:10px 0}.ui-stats>summary:focus-visible{outline:3px solid #5143bd}
+#toast{z-index:100010;pointer-events:none;overflow-wrap:anywhere}
+#toast.show{opacity:1;transform:none}
+@media(max-width:560px){#toast{right:12px;left:12px;bottom:16px;max-width:none}}
+</style>
+<script>
+(() => {
+  const nav = document.querySelector('.ui-sections');
+  if (!nav) return;
+  const sections = [...nav.querySelectorAll('button[data-tab]')];
+  const detail = nav.querySelector('details');
+  const indicator = detail.querySelector('.ui-section-current');
+  function syncCurrent() {
+    let secondary = '';
+    for (const button of sections) {
+      const active = button.classList.contains('active');
+      if (active) button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
+      if (active && detail.contains(button)) secondary = button.textContent.trim();
+    }
+    indicator.textContent = secondary ? ' · ' + secondary : '';
+  }
+  new MutationObserver(syncCurrent).observe(nav, {subtree:true, attributes:true, attributeFilter:['class']});
+  syncCurrent();
+})();
+</script>
+</body>
 </html>

@@ -252,7 +252,8 @@ body.hydra-vm-native .vm-taskbar{bottom:10px}
       <div class="vm-brand-mini"><span class="vm-orb">H</span> HYDRA VIRTUAL MACHINE</div>
       <div class="vm-top-actions"><span class="vm-status-dot"></span><span>LOCAL SANDBOX</span><div class="vm-workspaces" aria-label="Bureaux virtuels"><button class="vm-workspace active" data-vm-workspace="1">1</button><button class="vm-workspace" data-vm-workspace="2">2</button><button class="vm-workspace" data-vm-workspace="3">3</button><button class="vm-workspace" data-vm-workspace="4">4</button></div><span class="vm-clock" id="vmClock">00:00:00</span></div>
     </div>
-    <div id="vmContext" class="vm-context" role="menu"><button data-vm-context="open">Ouvrir</button><button data-vm-context="max">Maximiser</button><button data-vm-context="left">Ancrer à gauche</button><button data-vm-context="right">Ancrer à droite</button><button data-vm-context="close">Fermer</button></div><div class="vm-desktop-grid">
+    <div id="vmContext" class="vm-context" role="menu"><button data-vm-context="open">Ouvrir</button><button data-vm-context="max">Maximiser</button><button data-vm-context="left">Ancrer à gauche</button><button data-vm-context="right">Ancrer à droite</button><button data-vm-context="close">Fermer</button></div><div class="vm-desktop-grid" role="group" aria-label="Raccourcis Hydra">
+      <p class="ui-vm-label">Raccourcis Hydra <small>Ouvre un module pour commencer.</small></p>
       <button class="vm-icon" data-vm-app="intel"><span class="ico">🧠</span><small>Intelligence</small></button>
       <button class="vm-icon" data-vm-app="mail"><span class="ico">✉</span><small>HYDRA Mail</small></button>
       <button class="vm-icon" data-vm-app="finance"><span class="ico">€</span><small>Finance</small></button>
@@ -350,6 +351,7 @@ body.hydra-vm-native .vm-taskbar{bottom:10px}
   <h2>Accès Maître du Jeu</h2>
   <p class="sub">Cette interface est réservée à l’accès administrateur Ethan. Elle centralise les informations de préparation et de pilotage Hydra.</p>
   <form id="loginForm" style="display:grid;gap:10px;margin-top:16px">
+    <label class="ui-code-label" for="codeInput">Code administrateur</label>
     <input id="codeInput" class="input" type="password" maxlength="64" autocomplete="off" placeholder="Code administrateur Ethan">
     <button class="btn primary" type="submit">Ouvrir HYDRA INTERACTIVE</button>
   </form>
@@ -705,7 +707,7 @@ body.hydra-vm-native .vm-taskbar{bottom:10px}
 
 <footer class="foot wrap">HYDRA INTERACTIVE • accès administrateur • les données affichées proviennent de la configuration Hydra actuelle.</footer>
 </main>
-<div id="murderPartyModal" class="murder-party-modal" aria-hidden="true"><div class="murder-party-box" role="dialog" aria-modal="true" aria-labelledby="murderPartyTitle"><div class="murder-party-head"><div><div class="murder-party-kicker">PROTOCOLE HYDRA // MURDER PARTY</div><div id="murderPartyTitle" class="murder-party-title">🎭 MENEUR DE JEU</div><div class="murder-party-sub">Centre de contrôle de la Murder Party. Les commandes ci-dessous pilotent uniquement la simulation narrative.</div></div><button class="btn" id="murderPartyClose">Fermer</button></div><div class="murder-party-status"><span class="live">● MURDER PARTY ACTIVE</span><span id="murderPartyPhase">Phase : briefing</span><span id="murderPartyTimer">Chronomètre : 00:00</span></div><div class="murder-party-grid"><button class="murder-party-action" data-mj="start"><b>▶ Démarrer la partie</b><small>Lance la session et affiche le statut de départ.</small></button><button class="murder-party-action" data-mj="phase"><b>⏭️ Phase suivante</b><small>Fait progresser le déroulé de la Murder Party.</small></button><button class="murder-party-action" data-mj="clue"><b>🔓 Débloquer un indice</b><small>Déclenche un indice narratif pour les joueurs.</small></button><button class="murder-party-action" data-mj="incident"><b>🚨 Déclencher un événement</b><small>Ouvre l'Incident Majeur déjà présent dans HYDRA.</small></button><button class="murder-party-action" data-mj="vote"><b>🗳️ Lancer les votes</b><small>Annonce une phase de vote dans la simulation.</small></button><button class="murder-party-action" data-mj="progress"><b>👥 Suivre la progression</b><small>Ouvre Mission Control pour suivre l’état de l’enquête.</small></button><button class="murder-party-action" data-mj="intel"><b>🧠 Ouvrir Intelligence Center</b><small>Accède au graphe des relations et des pistes.</small></button><button class="murder-party-action" data-mj="notes"><b>🗒️ Notes du meneur</b><small>Ouvre le carnet privé du maître du jeu.</small></button><button class="murder-party-action" data-mj="end"><b>🏁 Terminer la partie</b><small>Affiche la fin de session sans supprimer les données locales.</small></button></div><div class="notice" style="margin-top:16px">Mode meneur : les actions sont des commandes de scénario. Elles ne donnent aucun accès réel au système de l’ordinateur.</div></div></div><div id="toast" class="toast"></div><div id="incidentMode" class="incident-mode"><div class="incident-modal"><div class="sub">HYDRA CORE // PRIORITY EVENT</div><div class="incident-siren">INCIDENT MAJEUR</div><div class="panel-muted">Le protocole passe en mode d’urgence narratif.</div><div class="incident-progress"><i></i></div><div class="incident-feed" id="incidentModeFeed"></div><div class="actions"><button class="btn danger" id="incidentModeClose">Reprendre le contrôle</button><button class="btn" id="incidentModeSignal">Émettre un signal</button></div></div></div>
+<div id="murderPartyModal" class="murder-party-modal" aria-hidden="true"><div class="murder-party-box" role="dialog" aria-modal="true" aria-labelledby="murderPartyTitle"><div class="murder-party-head"><div><div class="murder-party-kicker">PROTOCOLE HYDRA // MURDER PARTY</div><div id="murderPartyTitle" class="murder-party-title">🎭 MENEUR DE JEU</div><div class="murder-party-sub">Centre de contrôle de la Murder Party. Les commandes ci-dessous pilotent uniquement la simulation narrative.</div></div><button class="btn" id="murderPartyClose">Fermer</button></div><div class="murder-party-status"><span class="live">● MURDER PARTY ACTIVE</span><span id="murderPartyPhase">Phase : briefing</span><span id="murderPartyTimer">Chronomètre : 00:00</span></div><div class="murder-party-grid"><button class="murder-party-action" data-mj="start"><b>▶ Démarrer la partie</b><small>Lance la session et affiche le statut de départ.</small></button><button class="murder-party-action" data-mj="phase"><b>⏭️ Phase suivante</b><small>Fait progresser le déroulé de la Murder Party.</small></button><button class="murder-party-action" data-mj="clue"><b>🔓 Débloquer un indice</b><small>Déclenche un indice narratif pour les joueurs.</small></button><button class="murder-party-action" data-mj="incident"><b>🚨 Déclencher un événement</b><small>Ouvre l'Incident Majeur déjà présent dans HYDRA.</small></button><button class="murder-party-action" data-mj="vote"><b>🗳️ Lancer les votes</b><small>Annonce une phase de vote dans la simulation.</small></button><button class="murder-party-action" data-mj="progress"><b>👥 Suivre la progression</b><small>Ouvre Mission Control pour suivre l’état de l’enquête.</small></button><button class="murder-party-action" data-mj="intel"><b>🧠 Ouvrir Intelligence Center</b><small>Accède au graphe des relations et des pistes.</small></button><button class="murder-party-action" data-mj="notes"><b>🗒️ Notes du meneur</b><small>Ouvre le carnet privé du maître du jeu.</small></button><button class="murder-party-action" data-mj="end"><b>🏁 Terminer la partie</b><small>Affiche la fin de session sans supprimer les données locales.</small></button></div><div class="notice" style="margin-top:16px">Mode meneur : les actions sont des commandes de scénario. Elles ne donnent aucun accès réel au système de l’ordinateur.</div></div></div><div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div><div id="incidentMode" class="incident-mode"><div class="incident-modal"><div class="sub">HYDRA CORE // PRIORITY EVENT</div><div class="incident-siren">INCIDENT MAJEUR</div><div class="panel-muted">Le protocole passe en mode d’urgence narratif.</div><div class="incident-progress"><i></i></div><div class="incident-feed" id="incidentModeFeed"></div><div class="actions"><button class="btn danger" id="incidentModeClose">Reprendre le contrôle</button><button class="btn" id="incidentModeSignal">Émettre un signal</button></div></div></div>
 
 <script>
 const SUPABASE_URL="https://ckasbsnzxgwfwfnctioe.supabase.co";
@@ -713,7 +715,20 @@ const SUPABASE_ANON_KEY="sb_publishable_e9u2wbkr12SRgxPDIB-EkA_I4QnQsF4";
 let adminCode="",cfg={},players=[],interactionRows=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
-function toast(v){const t=$("toast");if(!t)return;t.textContent=v;t.className="toast show";clearTimeout(window.__t);window.__t=setTimeout(()=>t.classList.remove("show"),2200)}
+function toast(m){
+  const t=$("toast");
+  clearTimeout(t.hideTimer);
+  t.textContent=m;
+  t.classList.add("show");
+  t.hideTimer=setTimeout(()=>{t.classList.remove("show");t.textContent="";},3200);
+}
+async function copyWithStatus(text, success){
+  if(typeof text !== "string" || !text.trim()){toast("Aucun contenu à copier.");return false;}
+  try{await navigator.clipboard.writeText(text);}
+  catch{toast("Copie impossible. Réessaie ou sélectionne le texte manuellement.");return false;}
+  toast(success);
+  return true;
+}
 function setLoginStatus(message,type="info"){const t=$("loginStatus");if(!t)return;t.textContent=message;t.className="status "+type;}
 async function rpc(name,body={}){
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",cache:"no-store",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json","x-admin-code":adminCode},body:JSON.stringify(body)});
@@ -970,7 +985,7 @@ function renderPlayers(){
   const q=String($("playerSearch").value||"").toLowerCase().trim();
   const rows=players.filter(p=>(p.name+" "+p.role+" "+(p.function||"")).toLowerCase().includes(q));
   $("playerList").innerHTML=rows.length?rows.map(p=>'<article class="card player"><div><h3 style="margin:0">'+esc(p.name)+'</h3><div class="role">'+esc(p.role||"")+' · '+esc(p.function||"")+'</div><div class="fragment">'+esc(p.fragment||"Aucun fragment")+'</div><div class="sub" style="margin-top:9px"><b>Document :</b> '+esc(p.special||"—")+'</div><div class="sub" style="margin-top:6px"><b>Objectif :</b> '+esc(p.objective||"—")+'</div></div><button class="btn" data-player="'+esc(p.name)+'">Copier</button></article>').join(""):'<div class="empty">Aucun dossier.</div>';
-  document.querySelectorAll("[data-player]").forEach(b=>b.onclick=async()=>{const p=players.find(x=>x.name===b.dataset.player);if(!p)return;const t=["DOSSIER HYDRA",p.name,p.role,p.function,p.fragment,p.special,p.objective].filter(Boolean).join("\n");await navigator.clipboard?.writeText(t);toast("Dossier copié.")});
+  document.querySelectorAll("[data-player]").forEach(b=>b.onclick=async()=>{const p=players.find(x=>x.name===b.dataset.player);if(!p)return;const t=["DOSSIER HYDRA",p.name,p.role,p.function,p.fragment,p.special,p.objective].filter(Boolean).join("\n");await copyWithStatus(t,"✓ Dossier Hydra copié.")});
 }
 function renderTimeline(){
   const events=[];
@@ -1948,4 +1963,16 @@ function closeWin(name){const w=document.querySelector('[data-vm-window="'+name+
    if(a==="end"){clearInterval(timer);startedAt=null;timerEl.textContent="Chronomètre : 00:00";notify("partie terminée");}
  }));
 })();</script>
+<style>
+.ui-code-label{font-weight:750;line-height:1.35;color:#e5ebf8}
+.ui-code-label+input:focus-visible,.vm-desktop-grid .vm-icon:focus-visible{outline:3px solid #b4c0ff;outline-offset:2px}
+.ui-vm-label{grid-column:1/-1;margin:0 0 2px;font-weight:800;font-size:.93rem;color:#edf2ff}
+.ui-vm-label small{display:block;font-size:.76rem;font-weight:500;color:#b7c6dd;margin-top:3px}
+.vm-desktop-grid .vm-icon{min-height:64px;background:#121f34;border:1px solid #34476a}
+.vm-desktop-grid .vm-icon:hover{background:#213556}
+.vm-desktop-grid .vm-icon small{white-space:normal;line-height:1.15;font-size:.72rem}
+#toast{z-index:100010;bottom:78px;max-width:min(330px,calc(100vw - 36px));overflow-wrap:anywhere}
+@media(max-width:700px){body.hydra-vm-native .vm-window[data-vm-window="__section"]{left:6px!important;min-width:0;width:calc(100vw - 12px)!important}}
+@media(max-width:400px){.vm-desktop-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:min(288px,calc(100vw - 24px));gap:7px}.vm-desktop-grid .vm-icon .ico{width:42px;height:42px}}
+</style>
 </body>
