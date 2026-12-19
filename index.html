@@ -730,11 +730,6 @@ async function loadGiftCatalog(){
       accessStatus.textContent="❌ get_private_gifts — réponse inattendue du serveur.";
       return false;
     }
-    if(!rows.length){
-      console.warn("private gifts: catalogue vide");
-      accessStatus.textContent="❌ get_private_gifts — aucun cadeau retourné.";
-      return false;
-    }
     gifts=rows.map((x,index)=>{
       if(!x||typeof x!=="object")throw new Error("Cadeau invalide à la position "+index+".");
       return {id:x.id,cat:x.cat,title:x.title,price:x.price,desc:x.description,image:x.image||null,official_label:x.official_label||"",official_url:x.official_url||"",targetAmount:Number(x.target_amount||0),allowContributions:x.allow_contributions!==false,allowReservation:x.allow_reservation!==false,fundingNote:x.funding_note||"",contributedAmount:Number(x.contributed_amount||0),remainingAmount:Number(x.remaining_amount||0),contributionCount:Number(x.contribution_count||0),participantCount:Number(x.participant_count||0),myContributionCount:Number(x.my_contribution_count||0),myContributedAmount:Number(x.my_contributed_amount||0),reservedBy:x.reserved_by||""};
@@ -755,46 +750,64 @@ async function loadGiftCatalog(){
     return false;
   }
 }
+const reservationPending=new Map();
 async function loadReservations(){
+ if(!authorized||!accessCode)return false;
  const seq=++loadSeq;
- if(!authorized||!accessCode)return;
- const r=await privateRpc("get_private_reservations",{p_code:accessCode});
- const rows=await r.json().catch(()=>[]);
- if(!r.ok){console.error("Supabase reservations",r.status,rows);return}
- if(seq!==loadSeq)return;
- const nextReservations=Object.fromEntries((Array.isArray(rows)?rows:[]).map(x=>[x.gift_id,x.name]));
- const changed=JSON.stringify(nextReservations)!==JSON.stringify(reservations);
- reservations=nextReservations;
- if(changed)render();
+ const requestedCode=accessCode;
+ try{
+   const r=await privateRpc("get_private_reservations",{p_code:requestedCode});
+   const rows=await r.json().catch(()=>null);
+   if(!r.ok||!Array.isArray(rows))return false;
+   if(seq!==loadSeq||!authorized||accessCode!==requestedCode)return false;
+   const nextReservations=Object.fromEntries(rows.filter(x=>x?.gift_id!=null&&typeof x.name==="string").map(x=>[x.gift_id,x.name]));
+   const changed=JSON.stringify(nextReservations)!==JSON.stringify(reservations);
+   reservations=nextReservations;
+   if(changed)render();
+   return true;
+ }catch{return false;}
 }
-async function unreserveGift(id,currentName){
- if(!authorized||!accessCode){showToast("Accès requis.");return}
+function syncReservationButton(id){
+ const card=[...grid.querySelectorAll("[data-gift-target]")].find(x=>x.dataset.giftTarget===String(id));
+ const button=card?.querySelector(".reserve,.unreserve");
+ if(!button)return;
+ const busy=reservationPending.get(String(id))===accessCode;
+ button.disabled=busy;
+ if(busy){if(!button.dataset.originalLabel)button.dataset.originalLabel=button.textContent;button.textContent="En cours…";button.setAttribute("aria-busy","true");}
+ else if(button.dataset.originalLabel){button.textContent=button.dataset.originalLabel;delete button.dataset.originalLabel;button.removeAttribute("aria-busy");}
+}
+async function changeReservation(id,next,currentName){
+ if(!authorized||!accessCode){showToast("Accès requis.");return;}
+ const requestedCode=accessCode;
+ const key=String(id);
+ if(reservationPending.get(key)===requestedCode)return;
  const name=currentVisitorName();
- if(!name){showToast("Identité non disponible.");return}
- if(name.toLowerCase()!==currentName.toLowerCase()){showToast("Ce cadeau a été réservé par une autre personne.");return}
- if(!confirm("Déréserver ce cadeau ?"))return;
- const r=await privateRpc("cancel_private_reservation",{p_code:accessCode,p_gift_id:id,p_name:name});
- const result=await r.json().catch(()=>false);
- if(!r.ok){console.error("Supabase RPC DELETE",r.status,result);showToast("Déréservation impossible.");return}
- if(result!==true){showToast("Le prénom ne correspond pas à la réservation.");return}
- delete reservations[id];
- loadSeq++;
- render();
- showToast("Cadeau déréservé.");
- setTimeout(loadReservations,500);
+ if(!name){showToast("Identité non disponible.");return;}
+ if(!next){
+   if(name.toLowerCase()!==String(currentName||"").toLowerCase()){showToast("Ce cadeau a été réservé par une autre personne.");return;}
+   if(!confirm("Déréserver ce cadeau ?"))return;
+ }
+ reservationPending.set(key,requestedCode);syncReservationButton(id);
+ try{
+   const r=await privateRpc(next?"reserve_private_gift":"cancel_private_reservation",{p_code:requestedCode,p_gift_id:id,p_name:name});
+   const result=await r.json().catch(()=>null);
+   if(!authorized||accessCode!==requestedCode)return;
+   if(!r.ok||typeof result!=="boolean"){showToast("Action non confirmée. Actualise avant de réessayer.");return;}
+   if(!result){showToast(next?"Ce cadeau n’est plus disponible.":"La réservation n’a pas été retirée.");await loadReservations();return;}
+   loadSeq++;
+   if(next)reservations[id]=name;else delete reservations[id];
+   render();
+   showToast(next?"✓ Réservation enregistrée pour tout le monde.":"✓ Réservation retirée.");
+   await loadReservations();
+ }catch{
+   if(authorized&&accessCode===requestedCode)showToast("Action non confirmée. Actualise avant de réessayer.");
+ }finally{
+   if(reservationPending.get(key)===requestedCode)reservationPending.delete(key);
+   if(authorized&&accessCode===requestedCode)syncReservationButton(id);
+ }
 }
-async function reserveGift(id){
- if(!authorized||!accessCode){showToast("Accès requis.");return}
- const name=currentVisitorName();if(!name){showToast("Identité non disponible.");return}
- const r=await privateRpc("reserve_private_gift",{p_code:accessCode,p_gift_id:id,p_name:name});
- const result=await r.json().catch(()=>null);
- if(!r.ok){console.error("Supabase INSERT",r.status,result);showToast(result?.message||"Réservation impossible.");return}
- if(result!==true){showToast("Ce cadeau vient d’être réservé.");return}
- showToast("Réservation enregistrée pour tout le monde.");
- await loadReservations();
-}
-
-
+function unreserveGift(id,currentName){return changeReservation(id,false,currentName);}
+function reserveGift(id){return changeReservation(id,true);}
 
 function showHydraInvitationModal(){
   const mp=birthdayConfig?.murder_party||{},inv=mp.invitation;
@@ -1352,7 +1365,15 @@ let privateRefreshStarted=false;
 function startPrivateRefresh(){
   if(privateRefreshStarted)return;
   privateRefreshStarted=true;
-  setInterval(()=>{if(authorized){loadReservations();loadFundraisers();loadSuggestions();loadIdeas();loadMessages()}},5000);
+  let running=false;
+  async function refresh(){
+    if(!authorized||document.visibilityState!=="visible"||running)return;
+    running=true;
+    try{await Promise.allSettled([loadReservations(),loadFundraisers(),loadSuggestions(),loadIdeas(),loadMessages()]);}
+    finally{running=false;}
+  }
+  setInterval(refresh,5000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh();});
 }
 
 async function loadFundraisers(){
@@ -1700,7 +1721,7 @@ function render(){
  document.getElementById("clearGiftSearch").hidden=!filterActive;
  const expanded=new Set([...grid.querySelectorAll(".ui-gift-tools[open]")].map(x=>x.closest("[data-gift-target]")?.dataset.giftTarget));
  grid.innerHTML="";
- if(!filtered.length)grid.innerHTML='<div class="empty"><span aria-hidden="true" style="font-size:32px">🎁</span><p>Aucun cadeau ne correspond à ta recherche.</p><p style="font-size:13px">Essaie un autre mot, ou efface la recherche pour revoir toute la liste.</p></div>';
+ if(!filtered.length)grid.innerHTML='<div class="empty"><span aria-hidden="true" style="font-size:32px">🎁</span>'+(gifts.length?'<p>Aucun cadeau ne correspond à ta recherche.</p><p>Essaie un autre mot ou efface les filtres.</p>':'<p>Aucun cadeau pour le moment.</p><p>La liste s’affichera ici dès qu’un cadeau sera ajouté.</p>')+'</div>';
  filtered.forEach(g=>{
    const who=reservations[g.id],card=document.createElement("article");card.className="card";card.dataset.giftTarget=String(g.id);
    const shops=shoppingLinks(g);const imageUrl=productImageUrl(g);
@@ -1722,10 +1743,12 @@ ${imageUrl?`<div class="image-wrap"><img class="product-image" src="${escapeHtml
    card.querySelector(".copy-gift").addEventListener("click",()=>copyGuestText(guestShareUrl(g.id),"✓ Lien du cadeau copié."));
    if(who){const un=card.querySelector(".unreserve");if(un)un.addEventListener("click",()=>unreserveGift(g.id,who))}
    grid.appendChild(card);
+   if(reservationPending.get(String(g.id))===accessCode)syncReservationButton(g.id);
  });
  document.getElementById("countAll").textContent=gifts.length;
- document.getElementById("countReserved").textContent=Object.keys(reservations).length;
- document.getElementById("countAvailable").textContent=gifts.length-Object.keys(reservations).length;
+ const reserved=gifts.filter(g=>!!reservations[g.id]).length;
+ document.getElementById("countReserved").textContent=reserved;
+ document.getElementById("countAvailable").textContent=gifts.length-reserved;
 }
 
 search.addEventListener("input",()=>{if(authorized)render()});
@@ -1944,4 +1967,5 @@ main.unlocked>#siteAnnouncementSection:not(.birthday-hidden){display:block}#site
 #birthdayQuickButtons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}#birthdayQuickButtons button{min-height:44px;padding:8px 10px;overflow-wrap:anywhere;background:#ecedfc;color:#342d79;border:1px solid #c9cef0;border-radius:9px}#birthdayQuickButtons button:hover{background:#e0e2fb}.ui-birthday-feedback{font-weight:650;margin:9px 0}.ui-birthday-feedback:empty{display:none}.birthday-section :where(button[disabled]){opacity:.68;cursor:wait}
 @media(max-width:620px){main.unlocked > .app-tabs.private-ui{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.app-tabs .app-tab{min-width:0;min-height:43px;line-height:1.15}.app-tab .app-tab-icon{display:none}.app-tab b{white-space:normal;overflow-wrap:anywhere}.birthday-section,.card[data-gift-target],#grid{scroll-margin-top:116px}}
 </style>
+<style>.card :is(.reserve,.unreserve)[disabled]{opacity:.68;cursor:wait}</style>
 </body></html>

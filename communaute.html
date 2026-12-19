@@ -361,9 +361,16 @@ if(urlCode){
 }else{
   lockCommunity();
 }
-setInterval(()=>{if(accessCode)load()},5000);
+let pollPending=false;
+async function refreshDiscussion(){
+  if(!accessCode||document.visibilityState!=="visible"||pollPending)return;
+  pollPending=true;
+  try{await load();}finally{pollPending=false;}
+}
+setInterval(refreshDiscussion,5000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshDiscussion();});
 </script>
-<footer style="max-width:1100px;margin:30px auto;padding:0 20px 30px;color:#6b7280;font-size:13px"><a href="index.html">🎁 Liste des cadeaux</a> · <a href="confidentialite.html">🔒 Confidentialité & données personnelles</a> · <a href="MENTIONS_LEGALES.md">Mentions légales</a> · <a href="SECURITY.md">Sécurité</a> · <a href="POLITIQUE_COOKIES.md">Cookies</a></footer>
+<footer style="max-width:1100px;margin:30px auto;padding:0 20px 30px;color:#6b7280;font-size:13px"><a href="index.html">🎁 Liste des cadeaux</a> · <a href="confidentialite.html">🔒 Confidentialité & données personnelles</a> · <a href="MENTIONS_LEGALES.html">Mentions légales</a> · <a href="SECURITY.html">Sécurité</a> · <a href="POLITIQUE_COOKIES.html">Cookies</a></footer>
 <div style="text-align:center;color:#8a90a3;font-size:10px;padding:8px">Interface mobile • 2026.09.25</div>
 <script src="./hydra-audio.js" defer></script><style>
 .ui-field-label{font-size:.91rem;font-weight:750;line-height:1.35;margin:0}
