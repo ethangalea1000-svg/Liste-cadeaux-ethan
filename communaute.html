@@ -107,6 +107,7 @@
 </section>
 <section class="panel">
 <h2>Discussion</h2>
+<button id="discussionRefresh" class="send" type="button">Actualiser la discussion</button><p class="ui-post-status" id="discussionStatus" role="status"></p>
 <div id="posts" class="posts"></div>
 </section>
 </main>
@@ -121,6 +122,9 @@ const communityContent=document.getElementById("communityContent");
 const accessStatus=document.getElementById("accessStatus");
 let accessCode="";
 let accessLabel="";
+let discussionSequence=0,lastDiscussionKey=null;
+const pendingReactions=new Map();
+const reactedLabel={"❤️":"J’aime","👍":"J’aime bien","😂":"Rire","🎉":"Bravo","😮":"Surprise"};
 
 function showToast(m){
   toast.textContent=m;
@@ -172,11 +176,13 @@ async function authorizeCommunity(code){
 function lockCommunity(msg){
   accessCode="";
   accessLabel="";
+  discussionSequence++;lastDiscussionKey=null;postsEl.replaceChildren();
+  document.getElementById("discussionStatus").textContent="";
   accessGate.style.display="";
   communityContent.classList.add("hidden");
   accessStatus.textContent=msg||"Entre ton code d’invitation.";
 }
-async function signCommunityPaths(paths){
+async function signCommunityPaths(paths,code){
   const unique=[...new Set((Array.isArray(paths)?paths:[]).filter(Boolean))];
   const out={};
   if(!unique.length)return out;
@@ -185,7 +191,7 @@ async function signCommunityPaths(paths){
     cache:"no-store",
     headers:{
       apikey:SUPABASE_ANON_KEY,
-      "x-access-code":accessCode,
+      "x-access-code":code,
       "Content-Type":"application/json",
       Accept:"application/json"
     },
@@ -212,14 +218,20 @@ function communityAttachmentPath(a){
 function webPostUrl(value){
   try{const parsed=new URL(value);return ["https:","http:"].includes(parsed.protocol)&&!parsed.username&&!parsed.password?parsed.href:"";}catch{return "";}
 }
-async function load(){
-  if(!accessCode)return;
+async function load(manual=false){
+  if(!accessCode)return false;
+  const session=accessCode,sequence=++discussionSequence;
+  const status=document.getElementById("discussionStatus");
+  const current=()=>!!accessCode&&session===accessCode&&sequence===discussionSequence;
+  if(manual)status.textContent="Actualisation de la discussion…";
   try{
-    const posts=await rpc("get_private_community",{p_code:accessCode});
-    postsEl.innerHTML="";
-    if(!Array.isArray(posts)||!posts.length){
-      postsEl.innerHTML='<div class="empty">Aucun message pour le moment.</div>';
-      return;
+    const posts=await rpc("get_private_community",{p_code:session});
+    if(!current())return false;
+    if(!Array.isArray(posts))throw new Error();
+    if(!posts.length){
+      if(lastDiscussionKey!=="[]")postsEl.innerHTML='<div class="empty">Aucun message pour le moment.</div>';
+      lastDiscussionKey="[]";status.textContent=manual?"Discussion actualisée.":"";
+      return true;
     }
 
     const pathList=[];
@@ -229,19 +241,27 @@ async function load(){
         if(path)pathList.push(path);
       });
     });
-    const signed=await signCommunityPaths(pathList);
-
+    const stable=JSON.stringify(posts);
+    if(!pathList.length&&stable===lastDiscussionKey){status.textContent=manual?"Discussion actualisée.":"";return true;}
+    let signed={},attachmentsUnavailable=false;
+    if(pathList.length){try{signed=await signCommunityPaths(pathList,session);}catch{attachmentsUnavailable=true;}}
+    if(!current())return false;
+    const focus=document.activeElement;
+    const focusPost=focus?.closest('[data-post-id]')?.dataset.postId;
+    const focusReaction=focus?.classList.contains("reaction")?focus.dataset.e:null;
+    const restoreDelete=focus?.classList.contains("delete-post");
+    const next=document.createDocumentFragment();
     posts.forEach(p=>{
       const box=document.createElement("article");
-      box.className="post";
+      box.className="post";box.dataset.postId=String(p.id);
       const atts=Array.isArray(p.attachments)?p.attachments:[];
       const attachmentsHtml=atts.map(a=>{
         const path=communityAttachmentPath(a);
         const url=path?signed[path]:"";
-        if(!url)return '<div class="attachment-link">📎 '+esc(a.name||"Fichier")+' · indisponible</div>';
+        if(!url)return '<div class="attachment-link">'+esc(a.name||"Fichier")+' · indisponible</div>';
         return a.type&&a.type.startsWith("image/")
           ?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img class="attachment-img" src="'+esc(url)+'" alt="'+esc(a.name||"image")+'"></a>'
-          :'<a class="attachment-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">📎 '+esc(a.name||"Fichier")+'</a>';
+          :'<a class="attachment-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(a.name||"Fichier")+'</a>';
       }).join("");
       const link=webPostUrl(p.link);
       const linkHtml=link?'<div class="post-link">🔗 <a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(link)+'</a></div>':"";
@@ -250,32 +270,50 @@ async function load(){
         '</div><div class="message">'+esc(p.message)+'</div>'+linkHtml+
         (attachmentsHtml?'<div class="attachments">'+attachmentsHtml+'</div>':"")+
         '<div class="reactions">'+
-        '<button class="reaction" data-e="❤️">❤️ '+count("heart")+'</button>'+
-        '<button class="reaction" data-e="👍">👍 '+count("thumbs")+'</button>'+
-        '<button class="reaction" data-e="😂">😂 '+count("laugh")+'</button>'+
-        '<button class="reaction" data-e="🎉">🎉 '+count("party")+'</button>'+
-        '<button class="reaction" data-e="😮">😮 '+count("wow")+'</button>'+
+        '<button class="reaction" data-e="❤️">J’aime '+count("heart")+'</button>'+
+        '<button class="reaction" data-e="👍">J’aime bien '+count("thumbs")+'</button>'+
+        '<button class="reaction" data-e="😂">Rire '+count("laugh")+'</button>'+
+        '<button class="reaction" data-e="🎉">Bravo '+count("party")+'</button>'+
+        '<button class="reaction" data-e="😮">Surprise '+count("wow")+'</button>'+
         '</div><div class="post-actions"><button class="danger delete-post">Supprimer ce message</button></div>';
-      box.querySelectorAll(".reaction").forEach(b=>b.onclick=()=>toggleReaction(p.id,b.dataset.e));
+      box.querySelectorAll(".reaction").forEach(b=>{
+        b.setAttribute("aria-label",reactedLabel[b.dataset.e]+" : "+b.textContent.trim().split(" ").at(-1));
+        if(pendingReactions.get(JSON.stringify([p.id,b.dataset.e]))===session)b.setAttribute("aria-disabled","true");
+        b.onclick=()=>toggleReaction(p.id,b.dataset.e);
+      });
       box.querySelector(".delete-post").onclick=()=>deletePost(p.id);
-      postsEl.appendChild(box);
+      next.appendChild(box);
     });
-  }catch(e){
-    console.error(e);
-    showToast("Impossible de charger la discussion.");
+    postsEl.replaceChildren(next);lastDiscussionKey=pathList.length?null:stable;
+    if(focusPost&&(focusReaction||restoreDelete)){
+      const replacement=postsEl.querySelector('[data-post-id="'+CSS.escape(focusPost)+'"]');
+      const action=focusReaction?replacement?.querySelector('[data-e="'+CSS.escape(focusReaction)+'"]'):replacement?.querySelector('.delete-post');
+      (action||document.getElementById("discussionRefresh")).focus({preventScroll:true});
+    }
+    status.textContent=attachmentsUnavailable?"Messages chargés. Les pièces jointes sont temporairement indisponibles.":manual?"Discussion actualisée.":"";
+    return true;
+  }catch{
+    if(current())status.textContent=postsEl.childElementCount?"Actualisation impossible. Les derniers messages chargés restent affichés.":"Impossible de charger la discussion. Réessaie avec le bouton Actualiser.";
+    return false;
   }
 }
 async function toggleReaction(postId,emoji){
-  try{
-    const result=await rpc("toggle_private_community_reaction",{
-      p_code:accessCode,p_post_id:postId,p_emoji:emoji
-    });
-    showToast(result==="removed"?"Réaction retirée.":"Réaction ajoutée.");
-    load();
-  }catch(e){
-    console.error(e);
-    showToast("Réaction impossible.");
-  }
+ const session=accessCode,key=JSON.stringify([postId,emoji]);
+ if(!session||pendingReactions.get(key)===session)return;
+ pendingReactions.set(key,session);
+ const getButton=()=>postsEl.querySelector('[data-post-id="'+CSS.escape(String(postId))+'"] [data-e="'+CSS.escape(emoji)+'"]');
+ getButton()?.setAttribute("aria-disabled","true");
+ try{
+  const result=await rpc("toggle_private_community_reaction",{p_code:session,p_post_id:postId,p_emoji:emoji});
+  if(session!==accessCode)return;
+  if(result!=="added"&&result!=="removed")throw new Error();
+  showToast(result==="removed"?"Réaction retirée.":"Réaction ajoutée.");
+  await load();
+ }catch{if(session===accessCode)showToast("Réaction non confirmée. Actualise avant de réessayer.");}
+ finally{
+  if(pendingReactions.get(key)===session)pendingReactions.delete(key);
+  if(session===accessCode)getButton()?.removeAttribute("aria-disabled");
+ }
 }
 async function deletePost(postId){
   if(!confirm("Supprimer ce message, ses liens et ses fichiers ?"))return;
@@ -333,12 +371,13 @@ document.getElementById("postForm").addEventListener("submit",async e=>{
       path:path
     });
   }
-    await rpc("create_private_community_post",{
+    const saved=await rpc("create_private_community_post",{
       p_code:accessCode,
       p_message:message,
       p_link:link||null,
       p_attachments:attachments
     });
+    if((typeof saved!=="number"&&typeof saved!=="string")||!(/^[1-9]\d*$/.test(String(saved)))){status.textContent="Publication non confirmée. Ta saisie est conservée. Vérifie la discussion avant de réessayer.";return;}
     document.getElementById("postForm").reset();
     status.textContent="✓ Message publié.";
     load();
@@ -362,8 +401,13 @@ if(urlCode){
   lockCommunity();
 }
 let pollPending=false;
+document.getElementById("discussionRefresh").addEventListener("click",async e=>{
+ const btn=e.currentTarget;if(!accessCode||btn.disabled)return;
+ btn.disabled=true;btn.setAttribute("aria-busy","true");
+ try{await load(true);}finally{btn.disabled=false;btn.removeAttribute("aria-busy");}
+});
 async function refreshDiscussion(){
-  if(!accessCode||document.visibilityState!=="visible"||pollPending)return;
+  if(!accessCode||document.visibilityState!=="visible"||pollPending||document.getElementById("discussionRefresh").disabled)return;
   pollPending=true;
   try{await load();}finally{pollPending=false;}
 }
@@ -377,6 +421,6 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 .ui-skip{position:fixed;top:12px;left:12px;z-index:9999;padding:10px 14px;background:#fff;color:#17192a;border:2px solid #5856b7;border-radius:9px;transform:translateY(-200%)}.ui-skip:focus{transform:none}
 :where(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5144bc;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
- .ui-community-title{font-size:clamp(1.55rem,5vw,2rem);margin:0;line-height:1.1}.ui-post-status:empty{display:none}.ui-post-status{margin:0;font-weight:650}.send[disabled]{opacity:.7;cursor:wait}.attachment-link,.post-link{overflow-wrap:anywhere}</style>
+ #discussionStatus:not(:empty){margin:8px 0 4px;font-weight:600} .ui-community-title{font-size:clamp(1.55rem,5vw,2rem);margin:0;line-height:1.1}.ui-post-status:empty{display:none}.ui-post-status{margin:0;font-weight:650}.send[disabled]{opacity:.7;cursor:wait}.attachment-link,.post-link{overflow-wrap:anywhere}</style>
 </body>
 </html>
