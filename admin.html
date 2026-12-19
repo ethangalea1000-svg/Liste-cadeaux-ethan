@@ -89,7 +89,14 @@
 }
 .toast{position:fixed;right:18px;bottom:18px;background:#17192a;color:#fff;padding:12px 15px;border-radius:12px;opacity:0;transform:translateY(8px);transition:.2s;z-index:20}
 .birthday-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.birthday-grid .full{grid-column:1/-1}.code-editor{width:100%;min-height:170px;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid var(--line);border-radius:11px;padding:12px;resize:vertical}.hydra-player{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}.hydra-player .sub{font-size:12px;color:var(--muted);margin-top:3px}.admin-editor-note{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);font-size:12px;color:var(--muted)}.quick-preview{border:1px solid var(--line);border-radius:14px;padding:14px;background:linear-gradient(180deg,#fff,#f8f9ff)}.site-color{height:46px;padding:4px}.hydra-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hydra-editor-grid .full{grid-column:1/-1}.hydra-editor-grid textarea{min-height:95px;resize:vertical}.hydra-editor-grid .scenario{min-height:230px}.hydra-access-select{margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#f8f9fc;font:inherit;font-weight:700;width:100%}.hydra-access-label{font-size:12px;color:var(--muted);margin-top:7px}.hydra-access-select{min-height:120px}.hydra-assignment{margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fbfcff}.hydra-assignment strong{display:block}.hydra-assignment .actions{margin-top:7px}.hydra-assigned-summary{margin-top:9px;padding:10px 12px;border:1px solid #cbdaf7;border-radius:10px;background:#eef4ff;color:#243b64}.hydra-assigned-summary.empty-hydra{background:#f7f8fb;border-color:var(--line);color:var(--muted)}.hydra-global-grid{display:grid;gap:7px;margin-top:10px}.hydra-global-row{display:grid;grid-template-columns:minmax(90px,1fr) 24px minmax(120px,1fr);align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}.hydra-global-row span:last-child{font-weight:700}@media(max-width:700px){.hydra-global-row{grid-template-columns:1fr}.hydra-global-row span{display:none}}@media(max-width:700px){.birthday-grid{grid-template-columns:1fr}.birthday-grid .full{grid-column:auto}.hydra-player{grid-template-columns:1fr}.hydra-editor-grid{grid-template-columns:1fr}.hydra-editor-grid .full{grid-column:auto}}
-.skip-link{position:fixed;left:12px;top:12px;z-index:9999;transform:translateY(-180%);padding:10px 14px;border-radius:10px;background:#fff;color:#15182a;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}.skip-link:focus{transform:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #8f92ff;outline-offset:2px}@media(max-width:700px){.tabs{position:sticky;top:0;overflow-x:auto;-webkit-overflow-scrolling:touch}.btn{min-height:44px}.actions{gap:7px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}</style>
+.skip-link{position:fixed;left:12px;top:12px;z-index:9999;transform:translateY(-180%);padding:10px 14px;border-radius:10px;background:#fff;color:#15182a;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}.skip-link:focus{transform:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #8f92ff;outline-offset:2px}@media(max-width:700px){.tabs{position:sticky;top:0;overflow-x:auto;-webkit-overflow-scrolling:touch}.btn{min-height:44px}.actions{gap:7px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+#giftEditor > label{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;font-size:.9rem;font-weight:700}
+#giftEditor > label :is(input,textarea){width:100%;font-weight:400}
+#giftEditor .check-row{display:grid;gap:10px}
+#giftEditor .check-row label{display:flex;align-items:center;gap:8px}
+#giftEditor .check-row input[type=checkbox]{width:1rem;height:1rem;flex:0 0 auto;margin:0}
+#giftId[readonly]{background:#f1f3f8}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#adminMain">Aller directement au contenu</a>
@@ -155,22 +162,25 @@
     <div class="section-head"><div><h2>🎁 Gestion des cadeaux</h2><div class="meta">Modifier les cadeaux, leur objectif, les contributions autorisées et les réservations.</div></div><button class="btn" onclick="loadGiftAdmin()">↻ Actualiser</button></div>
     <div class="panel" style="margin-bottom:14px">
       <h3 id="giftEditorTitle" style="margin-top:0">Ajouter / modifier un cadeau</h3>
-      <form id="giftEditor" class="editor-grid">
-        <input id="giftId" required maxlength="80" placeholder="Identifiant unique *">
-        <input id="giftOrder" type="number" value="0" min="0" step="1" placeholder="Ordre">
-        <input id="giftCat" required maxlength="80" placeholder="Catégorie *">
-        <input id="giftTitle" class="full" required maxlength="160" placeholder="Nom du cadeau *">
-        <input id="giftPrice" maxlength="80" placeholder="Prix affiché">
-        <input id="giftTarget" type="number" min="0" max="50000" step="0.01" placeholder="Objectif de financement (€)">
-        <textarea id="giftDescription" class="full" maxlength="1000" placeholder="Description"></textarea>
-        <input id="giftImage" maxlength="500" placeholder="URL / chemin de l’image">
-        <input id="giftOfficialLabel" maxlength="100" placeholder="Nom du site officiel">
-        <input id="giftOfficialUrl" maxlength="500" placeholder="Lien officiel">
-        <input id="giftFundingNote" class="full" maxlength="500" placeholder="Note de financement (optionnel)">
+      <p class="meta" id="giftEditorHelp">Les champs marqués d’un * sont obligatoires. L’identifiant reste fixe quand tu modifies un cadeau.</p>
+      <form id="giftEditor" class="editor-grid" aria-describedby="giftEditorHelp">
+        <label for="giftId">Identifiant unique *<input id="giftId" required maxlength="80" placeholder="Identifiant unique *"></label>
+        <label for="giftOrder">Ordre<input id="giftOrder" type="number" value="0" min="0" step="1" placeholder="Ordre"></label>
+        <label for="giftCat">Catégorie *<input id="giftCat" required maxlength="80" placeholder="Catégorie *"></label>
+        <label class="full" for="giftTitle">Nom du cadeau *<input id="giftTitle" required maxlength="160" placeholder="Nom du cadeau *"></label>
+        <label for="giftPrice">Prix affiché<input id="giftPrice" maxlength="80" placeholder="Prix affiché"></label>
+        <label for="giftTarget">Objectif de financement (€)<input id="giftTarget" type="number" min="0" max="50000" step="0.01" placeholder="Objectif de financement (€)"></label>
+        <label class="full" for="giftDescription">Description<textarea id="giftDescription" maxlength="1000" placeholder="Description"></textarea></label>
+        <label for="giftImage">URL ou chemin de l’image<input id="giftImage" maxlength="500" placeholder="URL / chemin de l’image"></label>
+        <label for="giftOfficialLabel">Nom du site officiel<input id="giftOfficialLabel" maxlength="100" placeholder="Nom du site officiel"></label>
+        <label for="giftOfficialUrl">Lien officiel<input id="giftOfficialUrl" maxlength="500" placeholder="Lien officiel"></label>
+        <label class="full" for="giftFundingNote">Note de financement<input id="giftFundingNote" maxlength="500" placeholder="Note de financement (optionnel)"></label>
         <div class="check-row full"><label><input id="giftAllowContrib" type="checkbox" checked> Autoriser les participations</label><label><input id="giftAllowReserve" type="checkbox" checked> Autoriser la réservation totale</label></div>
-        <div class="editor-actions full"><button class="btn primary" type="submit">💾 Enregistrer</button><button class="btn" type="button" onclick="clearGiftEditor()">Nouveau</button></div>
+        <div class="editor-actions full"><button id="giftSave" class="btn primary" type="submit">Enregistrer</button><button id="giftNew" class="btn" type="button" onclick="clearGiftEditor(true)">Nouveau cadeau</button></div>
+        <p id="giftEditorStatus" class="full meta" role="status" style="margin:0"></p>
       </form>
     </div>
+    <div class="panel" style="margin-bottom:14px"><label for="giftAdminFilter">Rechercher dans le catalogue</label><input id="giftAdminFilter" type="search" autocomplete="off" placeholder="Nom, catégorie ou identifiant" style="display:block;width:100%;margin-top:8px"><p id="giftAdminMatches" class="meta" role="status" style="margin:8px 0 0"></p></div>
     <div id="giftAdminList" class="list"></div>
   </section>
   <section id="access" class="section">
@@ -539,32 +549,71 @@ async function loadPeople(){
  }
 }
 let adminGifts=[];
+let giftAdminLoaded=false,giftAdminLoadFailed=false,giftAdminLoading=false,giftSavePending=false;
+const giftSearchKey=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr");
 async function loadGiftAdmin(){
+ if(giftAdminLoading)return;
+ giftAdminLoading=true;
+ if(!giftAdminLoaded)$("giftAdminMatches").textContent="Chargement du catalogue…";
  try{
   const rows=await rpc("admin_list_gift_catalog",{});
-  adminGifts=rows||[];
+  if(!Array.isArray(rows))throw new Error();
+  adminGifts=rows;
+  giftAdminLoaded=true;
+  giftAdminLoadFailed=false;
   $("countGifts").textContent=adminGifts.length;
-  $("giftAdminList").innerHTML=adminGifts.length?adminGifts.map(x=>{
+ }catch(e){giftAdminLoadFailed=true;}
+ finally{giftAdminLoading=false;renderGiftAdminList();}
+}
+function renderGiftAdminList(){
+ if(!giftAdminLoaded&&!giftAdminLoadFailed)return;
+ const q=giftSearchKey($("giftAdminFilter").value.trim());
+ const matches=q?adminGifts.filter(row=>[row.title,row.cat,row.id].some(v=>giftSearchKey(v).includes(q))):adminGifts;
+ $("giftAdminMatches").textContent=giftAdminLoadFailed?(giftAdminLoaded?"Actualisation impossible. Dernière version chargée affichée.":"Catalogue indisponible. Réessaie avec Actualiser."):(q?`${matches.length} résultat(s) sur ${adminGifts.length}`:`${adminGifts.length} cadeau(x)`);
+  $("giftAdminList").innerHTML=matches.length?matches.map(x=>{
     const target=Number(x.target_amount||0),funded=Number(x.contributed_amount||0),pct=target>0?Math.min(100,funded/target*100):0;
     return '<article class="item gift-admin-card"><div><div class="titleline">'+esc(x.title)+'</div><div class="sub">'+esc(x.id)+' · '+esc(x.cat)+' · '+esc(x.price||"")+'</div>'+(target>0?'<div class="sub">Financé : '+funded.toLocaleString("fr-FR",{minimumFractionDigits:2})+' € / '+target.toLocaleString("fr-FR",{minimumFractionDigits:2})+' € · '+Number(x.contribution_count||0)+' participation(s) · '+Number(x.participant_count||0)+' participant(s)</div><div class="progress-mini"><span style="width:'+pct+'%"></span></div>':"")+(x.reserved_by?'<div class="sub">Réservé par : <strong>'+esc(x.reserved_by)+'</strong></div>':"")+'<div class="editor-actions"><span class="badge">'+(x.allow_contributions?"participations ON":"participations OFF")+'</span><span class="badge">'+(x.allow_reservation?"réservation ON":"réservation OFF")+'</span></div></div><div class="actions"><button class="btn" data-gift-id="'+esc(x.id)+'" onclick="editGift(this.dataset.giftId)">Modifier</button><button class="btn danger" data-gift-id="'+esc(x.id)+'" onclick="deleteGiftAdmin(this.dataset.giftId)">Supprimer</button></div></article>';
-  }).join(""):empty("Aucun cadeau.");
- }catch(e){toast(e.message)}
+  }).join(""):empty(q?"Aucun cadeau ne correspond à la recherche.":giftAdminLoadFailed?"Catalogue indisponible.":"Aucun cadeau.");
 }
-function clearGiftEditor(){
+function clearGiftEditor(focus=false){
+ if(giftSavePending)return;
+ $("giftId").readOnly=false;
+ if(focus)$("giftEditorStatus").textContent="";
  $("giftEditorTitle").textContent="Ajouter / modifier un cadeau";
  $("giftId").value="";$("giftOrder").value=String(adminGifts.length+1);$("giftCat").value="";$("giftTitle").value="";$("giftPrice").value="";$("giftTarget").value="";$("giftDescription").value="";$("giftImage").value="";$("giftOfficialLabel").value="";$("giftOfficialUrl").value="";$("giftFundingNote").value="";$("giftAllowContrib").checked=true;$("giftAllowReserve").checked=true;
+ if(focus)$("giftId").focus();
 }
 function editGift(id){
+ if(giftSavePending)return;
  const x=adminGifts.find(g=>String(g.id)===String(id));if(!x)return;
  $("giftEditorTitle").textContent="Modifier : "+x.title;
- $("giftId").value=x.id;$("giftOrder").value=x.sort_order;$("giftCat").value=x.cat;$("giftTitle").value=x.title;$("giftPrice").value=x.price||"";$("giftTarget").value=Number(x.target_amount||0);$("giftDescription").value=x.description||"";$("giftImage").value=x.image||"";$("giftOfficialLabel").value=x.official_label||"";$("giftOfficialUrl").value=x.official_url||"";$("giftFundingNote").value=x.funding_note||"";$("giftAllowContrib").checked=x.allow_contributions!==false;$("giftAllowReserve").checked=x.allow_reservation!==false;window.scrollTo({top:0,behavior:"smooth"});
+ $("giftId").value=x.id;$("giftOrder").value=x.sort_order;$("giftCat").value=x.cat;$("giftTitle").value=x.title;$("giftPrice").value=x.price||"";$("giftTarget").value=Number(x.target_amount||0);$("giftDescription").value=x.description||"";$("giftImage").value=x.image||"";$("giftOfficialLabel").value=x.official_label||"";$("giftOfficialUrl").value=x.official_url||"";$("giftFundingNote").value=x.funding_note||"";$("giftAllowContrib").checked=x.allow_contributions!==false;$("giftAllowReserve").checked=x.allow_reservation!==false;$("giftId").readOnly=true;$("giftEditorStatus").textContent="";$("giftTitle").focus();
 }
 async function saveGiftAdmin(e){
  e.preventDefault();
+ if(giftSavePending)return;
+ if(!$("giftId").readOnly&&(!giftAdminLoaded||giftAdminLoadFailed)){$("giftEditorStatus").textContent="Actualise d’abord le catalogue pour vérifier que l’identifiant est libre.";return;}
+ const id=$("giftId").value.trim(),cat=$("giftCat").value.trim(),title=$("giftTitle").value.trim();
+ if(!id||!cat||!title){$("giftEditorStatus").textContent="Renseigne l’identifiant, la catégorie et le nom du cadeau.";$("giftEditor").querySelector([!id?"#giftId":null,!cat?"#giftCat":null,!title?"#giftTitle":null].filter(Boolean)[0]).focus();return;}
+ if(!$("giftId").readOnly&&adminGifts.some(x=>String(x.id)===id)){$("giftEditorStatus").textContent="Cet identifiant existe déjà. Ouvre le cadeau depuis le catalogue pour le modifier.";$("giftId").focus();return;}
+ giftSavePending=true;
+ const form=$("giftEditor"),button=$("giftSave"),status=$("giftEditorStatus");
+ const fields=Array.from(form.elements).filter(el=>!el.disabled);
+ form.setAttribute("aria-busy","true");button.textContent="Enregistrement…";
+ status.textContent="";
+ let saved=false;
  try{
-  await rpc("admin_save_gift",{p_id:$("giftId").value.trim(),p_sort_order:Number($("giftOrder").value||0),p_cat:$("giftCat").value.trim(),p_title:$("giftTitle").value.trim(),p_price:$("giftPrice").value.trim(),p_description:$("giftDescription").value.trim(),p_target_amount:Number($("giftTarget").value||0),p_allow_contributions:$("giftAllowContrib").checked,p_allow_reservation:$("giftAllowReserve").checked,p_image:$("giftImage").value.trim()||null,p_official_label:$("giftOfficialLabel").value.trim()||null,p_official_url:$("giftOfficialUrl").value.trim()||null,p_funding_note:$("giftFundingNote").value.trim()||null});
-  toast("Cadeau enregistré.");clearGiftEditor();loadGiftAdmin();
- }catch(e){toast(e.message)}
+  const result=rpc("admin_save_gift",{p_id:$("giftId").value.trim(),p_sort_order:Number($("giftOrder").value||0),p_cat:$("giftCat").value.trim(),p_title:$("giftTitle").value.trim(),p_price:$("giftPrice").value.trim(),p_description:$("giftDescription").value.trim(),p_target_amount:Number($("giftTarget").value||0),p_allow_contributions:$("giftAllowContrib").checked,p_allow_reservation:$("giftAllowReserve").checked,p_image:$("giftImage").value.trim()||null,p_official_label:$("giftOfficialLabel").value.trim()||null,p_official_url:$("giftOfficialUrl").value.trim()||null,p_funding_note:$("giftFundingNote").value.trim()||null});
+  fields.forEach(el=>el.disabled=true);
+  saved=(await result)===id;
+ }catch(e){}finally{
+  giftSavePending=false;
+  fields.forEach(el=>el.disabled=false);
+  form.removeAttribute("aria-busy");button.textContent="Enregistrer";
+ }
+ if(saved){clearGiftEditor();status.textContent="Cadeau enregistré.";loadGiftAdmin();}
+ else{status.textContent="Enregistrement non confirmé. Tes modifications sont conservées. Actualise le catalogue avant de réessayer.";}
+ button.focus();
 }
 async function deleteGiftAdmin(id){
  if(!confirm("Supprimer ce cadeau et ses participations/réservation associées ?"))return;
@@ -1217,6 +1266,7 @@ document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>
 
 window.addEventListener("DOMContentLoaded",async()=>{
   $("giftEditor")?.addEventListener("submit",saveGiftAdmin);
+  $("giftAdminFilter")?.addEventListener("input",renderGiftAdminList);
   $("accessForm")?.addEventListener("submit",createAccess);
   $("adminLoginForm")?.addEventListener("submit",async e=>{e.preventDefault();await authorizeAdmin($("adminCodeInput").value)});
   const urlCode=new URLSearchParams(location.search).get("code");
