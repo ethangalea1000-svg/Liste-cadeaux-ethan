@@ -1,30 +1,44 @@
-const CACHE_NAME="liste-ethan-pwa-v1";
-const APP_SHELL=[
-  "/Liste-cadeaux-ethan/",
-  "/Liste-cadeaux-ethan/index.html",
-  "/Liste-cadeaux-ethan/manifest.webmanifest",
-  "/Liste-cadeaux-ethan/assets/pwa-icon.svg"
-];
+const CACHE = "liste-ethan-static-v2";
+const OLD = ["liste-ethan-pwa-v1"];
+const STATIC = ["./", "index.html", "communaute.html", "confidentialite.html", "guide-gestion.html", "extension.html", "manifest.webmanifest", "assets/pwa-icon.svg"];
 
-self.addEventListener("install",event=>{
-  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
+const scope = new URL(self.registration.scope);
+const staticUrls = new Set(STATIC.map(path => new URL(path, scope).href));
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Une ressource manquante ne bloque pas les autres pages hors ligne.
+    await Promise.all([...staticUrls].map(async url => {
+      try {
+        const response = await fetch(url, {cache:"reload", redirect:"error"});
+        if (response.ok) await cache.put(url, response);
+      } catch {}
+    }));
+    await self.skipWaiting();
+  })());
 });
-
-self.addEventListener("activate",event=>{
-  event.waitUntil(
-    caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key))))
-      .then(()=>self.clients.claim())
-  );
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(name => OLD.includes(name)).map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener("fetch",event=>{
-  const request=event.request;
-  if(request.method!=="GET")return;
-  event.respondWith(
-    fetch(request).then(response=>{
-      const copy=response.clone();
-      caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)).catch(()=>{});
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  // Aucun URL avec paramètre d'invitation, réponse externe ou donnée d'API en cache.
+  if(request.method !== "GET" || !staticUrls.has(request.url) || request.headers.has("range")) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(request);
+      if(response.ok && !response.redirected && response.url === request.url) {
+        try { await cache.put(request, response.clone()); } catch {}
+      }
       return response;
-    }).catch(()=>caches.match(request))
-  );
+    } catch {
+      return await cache.match(request) || Response.error();
+    }
+  })());
 });
