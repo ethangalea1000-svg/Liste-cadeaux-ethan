@@ -177,6 +177,8 @@ main.unlocked>.foot{margin-top:24px}
 #giftContributionForm[data-saved] :is(.visitor-form-field,#giftContributionLimit){display:none}
 #giftContributionForm[data-saved] #giftContributionStatus{order:-1;font-weight:700}
 #giftContributionStatus{min-height:1.25em;margin:0;font-size:.9rem}
+
+#birthdayCountdown[hidden]{display:none}
 </style><style>
 /* ===== HYDRA EXPERIENCE 2.0 ===== */
 body.theme-hydra{
@@ -347,7 +349,8 @@ document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(ty
   <div class="birthday-card">
     <h2 id="birthdayCountdownSectionTitle">🎂 Compte à rebours</h2>
     <div id="birthdayCountdownTitle" class="form-note">Avant l’anniversaire d’Ethan</div>
-    <div id="birthdayCountdown" class="countdown-grid"></div>
+    <div id="birthdayCountdown" class="countdown-grid" role="group" aria-label="Temps restant"></div>
+    <div id="birthdayCountdownStatus" class="form-note" role="status"></div>
   </div>
 </section>
 
@@ -994,6 +997,8 @@ async function unlockSite(code,providedHydraToken=""){
   }
 }
 function lockSite(message){
+  stopBirthdayCountdown();
+  birthdayCountdownUpdate=null;
   authorized=false;
   accessCode="";
   accessLabel="";
@@ -1062,34 +1067,60 @@ async function loadSiteSettings(){
 function birthdaySet(id,show){
   const el=document.getElementById(id); if(el)el.classList.toggle("birthday-hidden",!show);
 }
+const birthdayLocalDay=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",day:"numeric",month:"long",year:"numeric"});
+let birthdayCountdownUpdate=null;
+function stopBirthdayCountdown(){clearTimeout(birthdayCountdownTimer);birthdayCountdownTimer=null;}
+document.addEventListener("visibilitychange",()=>{
+ stopBirthdayCountdown();
+ if(authorized&&!document.hidden)birthdayCountdownUpdate?.();
+});
 function startBirthdayCountdown(){
-  if(birthdayCountdownTimer)clearInterval(birthdayCountdownTimer);
-  const section=document.getElementById("birthdayCountdownSection");
-  if(section) section.classList.remove("birthday-hidden");
-  const rawTarget=String(birthdayConfig.countdown_at||"2026-12-23T00:00:00+01:00").trim();
-  const target=new Date(rawTarget);
-   const title=document.getElementById("birthdayCountdownTitle");
-  const tick=()=>{
-    const diff=Math.max(0,target.getTime()-Date.now());
-    if(diff<=0){
-      document.getElementById("birthdayCountdown").innerHTML='<div class="countdown-box" style="grid-column:1/-1"><b>🎂 C’est aujourd’hui !</b><span>Joyeux anniversaire Ethan</span></div>';
-      if(birthdayCountdownTimer)clearInterval(birthdayCountdownTimer);
-      return;
-    }
-    const d=Math.floor(diff/86400000);
-    const h=Math.floor(diff/3600000)%24;
-    const m=Math.floor(diff/60000)%60;
-    const s=Math.floor(diff/1000)%60;
-    document.getElementById("birthdayCountdown").innerHTML=[
-      [d,"jours"],[h,"heures"],[m,"minutes"],[s,"secondes"]
-    ].map(x=>'<div class="countdown-box"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
-    if(title){
-       const dateLabel=target.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
-       const timeLabel=(typeof birthdayConfig.birth_time==="string" && birthdayConfig.birth_time)? " à "+birthdayConfig.birth_time : "";
-       title.textContent="Rendez-vous le "+dateLabel+timeLabel;
-     }
-  };
-  tick(); birthdayCountdownTimer=setInterval(tick,1000);
+ stopBirthdayCountdown();
+ const section=document.getElementById("birthdayCountdownSection"),title=document.getElementById("birthdayCountdownTitle");
+ const grid=document.getElementById("birthdayCountdown"),status=document.getElementById("birthdayCountdownStatus");
+ if(!section||!title||!grid||!status)return;
+ section.classList.remove("birthday-hidden");
+ const raw=String(birthdayConfig.countdown_at||"2026-12-23T00:00:00+01:00").trim();
+ const target=new Date(raw),targetMillis=target.getTime();
+ const dateLabel=Number.isFinite(targetMillis)?birthdayLocalDay.format(target):"";
+ const birthTime=typeof birthdayConfig.birth_time==="string"?birthdayConfig.birth_time.trim():"";
+ let phase="";let values=[];
+ function showPhase(next){
+  if(phase===next)return;
+  phase=next;grid.hidden=next!=="before";grid.replaceChildren();status.textContent="";
+  if(next==="before"){
+   title.textContent="Rendez-vous le "+dateLabel+(birthTime?" à "+birthTime:"");
+   values=["jours","heures","minutes","secondes"].map(label=>{
+    const box=document.createElement("div");box.className="countdown-box";
+    const value=document.createElement("b"),unit=document.createElement("span");unit.textContent=label;
+    box.append(value,unit);grid.appendChild(box);return value;
+   });
+  }else if(next==="today"){
+   title.textContent="C’est aujourd’hui !";status.textContent="Joyeux anniversaire Ethan.";
+  }else if(next==="after"){
+   title.textContent="Anniversaire du "+dateLabel;status.textContent="Le compte à rebours est terminé. Les activités et souvenirs disponibles restent dans cet espace.";
+  }else{
+   title.textContent="Date à confirmer";status.textContent="Le compte à rebours ne peut pas s’afficher pour le moment.";
+  }
+ }
+ birthdayCountdownUpdate=()=>{
+  stopBirthdayCountdown();
+  if(!authorized||document.hidden)return;
+  if(!dateLabel){showPhase("invalid");return;}
+  const now=Date.now(),diff=targetMillis-now;
+  if(diff<=0){
+   if(birthdayLocalDay.format(now)===dateLabel){showPhase("today");birthdayCountdownTimer=setTimeout(birthdayCountdownUpdate,15000);}
+   else showPhase("after");
+   return;
+  }
+  showPhase("before");
+  const total=Math.ceil(diff/1000);
+  [Math.floor(total/86400),Math.floor(total/3600)%24,Math.floor(total/60)%60,total%60].forEach((n,i)=>{
+   if(values[i].textContent!==String(n))values[i].textContent=String(n);
+  });
+  birthdayCountdownTimer=setTimeout(birthdayCountdownUpdate,Math.max(25,diff%1000||1000));
+ };
+ birthdayCountdownUpdate();
 }
 async function loadHydraDossier(){
  const section=document.getElementById("birthdayHydraSection"),body=document.getElementById("birthdayHydraBody"),meta=document.getElementById("birthdayHydraMeta");
