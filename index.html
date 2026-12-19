@@ -304,13 +304,11 @@ img{content-visibility:auto}
   <button class="app-tab" type="button" data-view-target="communaute">
     <span class="app-tab-icon">💬</span><span><b>Communauté</b><small>Messages & idées</small></span>
   </button>
-<button type="button" class="app-tab ui-help-tab" id="floatingHelpBtn" aria-label="Comment ça marche"><span><b>Aide</b><small>Comment ça marche</small></span></button>
+<button type="button" class="app-tab ui-help-tab" id="floatingHelpBtn" data-view-target="aide" aria-label="Comment ça marche"><span><b>Aide</b><small>Comment ça marche</small></span></button>
 </nav>
 <style>
 </style>
-<script>
-document.getElementById("floatingHelpBtn")?.addEventListener("click",()=>{ if(typeof window.__activateAppView==="function"){ window.__activateAppView("aide"); } else { const aide=document.querySelector('[data-app-view="aide"]'); aide?.scrollIntoView({behavior:"smooth",block:"start"}); } });
-</script>
+
 <div class="view-helper private-ui" id="viewHelper">
   <div>
     <strong id="viewHelperTitle">Ta liste de cadeaux</strong>
@@ -1003,8 +1001,8 @@ async function unlockSite(code,providedHydraToken=""){
     }
     startPrivateRefresh();
     // L'invitation est le premier écran après une identification réussie.
-    if(localStorage.getItem("guided-tour-v2")!=="1") window.__pendingGuidedTour=true;
     if(!sharedGiftId||hydraToken||hydraLive)showHydraInvitationModal();
+    if(!sharedGiftId&&!hydraLive){window.__pendingGuidedTour=true;window.__queueListTour?.();}
     return true;
   }catch(err){
     console.error("unlockSite",stage,err);
@@ -1022,6 +1020,7 @@ async function unlockSite(code,providedHydraToken=""){
 }
 function lockSite(message){
   if(giftManageDialog.open){giftManageContext=null;giftManageDialog.close();giftManageRows.replaceChildren();giftManageForm.reset();}
+  window.__dismissListTour?.();
   stopBirthdayCountdown();
   birthdayCountdownUpdate=null;
   authorized=false;
@@ -1992,18 +1991,20 @@ logSiteVisit("Liste principale");
 (()=> {
 const key="guided-tour-v2";
 const css=`
-#guidedTourShade{display:none}
-#guidedTourSpot{position:fixed;z-index:99999;display:block;pointer-events:none;border:4px solid #fff;border-radius:14px;box-shadow:none;transition:all .22s ease;box-sizing:border-box}
-#guidedTourBox{position:fixed;z-index:100000;width:min(390px,calc(100vw - 24px));background:#fff;color:#171827;border-radius:20px;padding:18px;box-shadow:0 24px 80px rgba(0,0,0,.32);font-family:inherit}
+#guidedTourSpot[hidden]{display:none}
+#guidedTourSpot{position:fixed;z-index:99999;display:block;pointer-events:none;border:4px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax #090c1877;box-sizing:border-box}
+#guidedTourBox{position:fixed;z-index:100000;inset:auto;margin:0;border:1px solid #daddf1;max-height:calc(100dvh - 24px);overflow:auto;width:min(390px,calc(100vw - 24px));background:#fff;color:#171827;border-radius:20px;padding:18px;box-shadow:0 24px 80px rgba(0,0,0,.32);font-family:inherit}
+#guidedTourBox::backdrop{background:transparent}
+#guidedTourBox.no-spot::backdrop{background:#090c1877}
 #guidedTourBox .gt-kicker{font-size:11px;font-weight:900;letter-spacing:.08em;color:#5b5ce2}
 #guidedTourBox h3{margin:6px 0 7px;font-size:20px;line-height:1.15}
 #guidedTourBox p{margin:0;color:#596073;font-size:14px;line-height:1.55}
 #guidedTourBox .gt-detail{margin-top:10px;padding:10px 11px;border-radius:12px;background:#f3f4fb;color:#363a50;font-size:12px;line-height:1.5}
 #guidedTourBox .gt-progress{height:6px;background:#eceef5;border-radius:99px;overflow:hidden;margin:14px 0 10px}
 #guidedTourBox .gt-progress span{display:block;height:100%;background:#5b5ce2;border-radius:99px}
-#guidedTourBox .gt-meta{display:flex;justify-content:space-between;color:#8a90a3;font-size:11px}
+#guidedTourBox .gt-meta{display:flex;justify-content:space-between;color:#596073;font-size:11px}
 #guidedTourBox .gt-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-#guidedTourBox button{font:inherit;font-size:12px;padding:9px 12px;border-radius:10px}
+#guidedTourBox button{font:inherit;font-size:13px;min-height:44px;padding:9px 12px;border-radius:10px}
 #guidedTourBox .gt-main{background:#5b5ce2;color:#fff;border:0;font-weight:800}
 #guidedTourBox .gt-back,#guidedTourBox .gt-skip{background:#fff;color:#303345;border:1px solid #dfe1e9}
 #guidedTourBox .gt-close{margin-left:auto;background:transparent;border:0;color:#777f91;padding:5px 7px}
@@ -2014,7 +2015,7 @@ const st=document.createElement("style");st.id="guidedTourStyles";st.textContent
 const steps=[
 ["#siteHeroTitle","Bienvenue sur ton espace","Ici, tu retrouves toutes les grandes parties du site : cadeaux, anniversaire, HYDRA, participations et communauté.","La visite complète va te montrer quoi faire et à quoi servent les principaux boutons."],
 ["#shareBtn","Partager la liste","Ce bouton permet de partager facilement la liste.","Sur téléphone, le menu de partage du système peut s'ouvrir ; sinon le lien peut être copié."],
-["#resetBtn","Actualiser","Recharge les informations de la liste.","Utile après une réservation ou une participation pour récupérer les données les plus récentes."],
+["#resetBtn","Actualiser","Recharge la liste sans perdre ta recherche ni ta catégorie.","Le résultat indique si les cadeaux et les réservations ont pu être actualisés."],
 ["#redoCodeBtn","Refaire le code","Permet de changer de code d'invitation.","L'accès actuel est retiré puis tu peux entrer un autre code."],
 ["#search","Rechercher","Tape le nom ou quelques mots pour retrouver rapidement un cadeau.","La recherche évite de parcourir toute la liste." ,"liste"],
 ["#category","Filtrer par catégorie","Choisis une catégorie pour réduire les résultats.","Tu peux utiliser le filtre avec la recherche.","liste"],
@@ -2025,69 +2026,85 @@ const steps=[
 ["[data-view-target=\"hydra\"]","HYDRA","Cet onglet ouvre l'espace spécial HYDRA.","Son interface est volontairement différente et le contenu dépend de ton accès.","hydra"],
 ["[data-app-view=\"hydra\"] .hydra-user-summary","À l'intérieur de HYDRA","Voici la zone où sont affichés les éléments HYDRA accessibles.","Tu peux revenir aux autres parties avec les onglets en haut.","hydra"],
 ["[data-view-target=\"participer\"]","Participer","Cet onglet regroupe les cagnottes et les participations.","Tu peux consulter les objectifs et les formulaires prévus.","participer"],
-["[data-app-view=\"participer\"] .panel h2","Cagnottes et participations","Les cartes indiquent notamment l'avancement et les informations utiles.","Les formulaires permettent d'effectuer les actions prévues par le site.","participer"],
+["[data-app-view=\"participer\"] .panel h2","Cagnottes et participations","Les cartes indiquent notamment l'avancement et les informations utiles.","Les montants renseignés sont des annonces, pas des paiements.","participer"],
 ["[data-view-target=\"communaute\"]","Communauté","Cet onglet rassemble les fonctions communautaires du site.","La visite te montre ensuite la zone où ces fonctions apparaissent.","communaute"],
 ["[data-app-view=\"communaute\"] .panel h2","Contenu Communauté","Regarde ici les messages, idées et formulaires disponibles.","Avant d'envoyer quelque chose, vérifie les informations demandées.","communaute"],
-["#navCommunity","Communauté publique","Ce lien en haut de page ouvre la page Communauté dédiée.","C'est un lien indépendant des onglets internes.","external"],
+["#navCommunity","Discussion privée","Le lien Communauté en haut de page ouvre la discussion dédiée.","Un code d’invitation est nécessaire pour lire ou publier.","external"],
 ["#navPrivacy","Confidentialité","Ce lien permet de consulter les informations de confidentialité.","Tu peux y revenir quand tu veux pour comprendre les règles du site.","external"],
 ["#floatingHelpBtn","Revenir à l'aide","Le bouton Aide reste dans la navigation.","Depuis l'aide, tu peux relancer cette visite complète à tout moment.","help"],
 ["#viewHelper","Bandeau de contexte","Ce bandeau indique la partie du site dans laquelle tu te trouves.","Il donne un résumé de la fonction de l'onglet actuel et permet de remonter en haut."]
 ];
-let i=0,box=null,shade=null,spot=null;
-function activate(view){document.querySelector('[data-view-target="'+view+'"]')?.click();}
-function target(step){return document.querySelector(step[0]);}
-function clear(){
- box?.remove();shade?.remove();spot?.remove();
- box=shade=spot=null;window.__guidedTourTarget=null;
- document.body.classList.remove("guided-tour-active");
+let activeTour=null,tourObserver=null;
+const selectedView=()=>document.querySelector('[data-view-target][aria-current="page"]')?.dataset.viewTarget;
+function seenTour(){try{return localStorage.getItem(key)==="1";}catch{return false;}}
+function tourReveal(el){return el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=="hidden";}
+function stopWatching(){tourObserver?.disconnect();tourObserver=null;}
+function finishTours(remember,restore){
+ const ctx=activeTour;activeTour=null;window.__pendingGuidedTour=false;stopWatching();if(!ctx)return;
+ ctx.box.close();ctx.box.remove();ctx.spot.remove();document.body.classList.remove("guided-tour-active");
+ if(remember)try{localStorage.setItem(key,"1");}catch{}
+ if(restore&&authorized){
+  if(ctx.view)window.__activateAppView?.(ctx.view,true);
+  window.scrollTo({top:ctx.y,behavior:"instant"});
+  const fallback=ctx.manual?document.getElementById("floatingHelpBtn"):document.querySelector('[data-view-target][aria-current="page"]');
+  (tourReveal(ctx.opener)&&ctx.opener!==document.body?ctx.opener:fallback)?.focus({preventScroll:true});
+ }
 }
-function position(el){
- if(!el||!box||!spot)return;
- window.__guidedTourTarget=el;
- el.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});
- const update=()=>{
-  if(!box||!spot||!document.body.contains(el))return;
-  const r=el.getBoundingClientRect(),pad=3,w=Math.min(390,innerWidth-24);
-  spot.style.left=(r.left-pad)+"px";
-  spot.style.top=(r.top-pad)+"px";
-  spot.style.width=(r.width+pad*2)+"px";
-  spot.style.height=(r.height+pad*2)+"px";
-  box.style.width=w+"px";
-  let top=r.bottom+18;
-  if(top+box.offsetHeight>innerHeight-12)top=r.top-box.offsetHeight-18;
-  if(top<12)top=12;
-  let left=Math.min(Math.max(12,r.left),innerWidth-w-12);
-  box.style.left=left+"px";box.style.top=top+"px";
- };
- requestAnimationFrame(()=>setTimeout(update,180));
+function tourPosition(ctx){
+ if(activeTour!==ctx||!ctx.box.open)return;
+ const {box,spot,el}=ctx,w=Math.min(390,innerWidth-24),maxH=Math.max(110,innerHeight-24);
+ box.style.width=w+"px";box.style.maxHeight=maxH+"px";
+ const r=tourReveal(el)?el.getBoundingClientRect():null;
+ let left=Math.round((innerWidth-w)/2),top=Math.max(12,Math.round((innerHeight-box.offsetHeight)/2));
+ spot.hidden=!(r&&r.bottom>0&&r.top<innerHeight);box.classList.toggle("no-spot",spot.hidden);
+ if(!spot.hidden){
+  const pad=3;spot.style.left=(r.left-pad)+"px";spot.style.top=(r.top-pad)+"px";
+  spot.style.width=(r.width+pad*2)+"px";spot.style.height=(r.height+pad*2)+"px";
+  const below=r.bottom+14,above=r.top-box.offsetHeight-14;
+  if(below+box.offsetHeight<=innerHeight-12)top=below;else if(above>=12)top=above;
+  left=Math.min(Math.max(12,r.left),innerWidth-w-12);
+ }
+ box.style.left=left+"px";box.style.top=top+"px";
 }
-function render(){
- clear();const step=steps[i],view=step[4];
- if(view&&view!=="external"&&view!=="help")activate(view);
- setTimeout(()=>{
-  const el=target(step);if(!el){next();return}
-  document.body.classList.add("guided-tour-active");
-  shade=null;spot=document.createElement("div");spot.id="guidedTourSpot";box=document.createElement("div");box.id="guidedTourBox";
-  const pct=Math.round((i+1)/steps.length*100);
-  box.innerHTML=`<div class="gt-kicker">VISITE GUIDÉE COMPLÈTE</div><div style="display:flex;align-items:flex-start;gap:8px"><h3 style="flex:1">${step[1]}</h3><button class="gt-close" aria-label="Fermer">✕</button></div><p>${step[2]}</p><div class="gt-detail">${step[3]}</div><div class="gt-progress"><span style="width:${pct}%"></span></div><div class="gt-meta"><span>Étape ${i+1} sur ${steps.length}</span><span>${pct}%</span></div><div class="gt-actions"><button class="gt-back" ${i===0?"disabled":""}>← Retour</button><button class="gt-main">${i===steps.length-1?"Terminer":"Suivant →"}</button><button class="gt-skip">Quitter</button></div>`;
-  document.body.append(spot,box);
-  box.querySelector(".gt-main").onclick=next;box.querySelector(".gt-back").onclick=back;box.querySelector(".gt-skip").onclick=finish;box.querySelector(".gt-close").onclick=finish;
-  position(el);
- },140);
+function tourRender(ctx){
+ if(activeTour!==ctx||!authorized)return;
+ const step=steps[ctx.index],view=step[4];
+ if(view&&view!=="external"&&view!=="help"&&selectedView()!==view)window.__activateAppView?.(view,true);
+ ctx.el=Array.from(document.querySelectorAll(step[0])).find(tourReveal)||null;
+ const pct=Math.round((ctx.index+1)/steps.length*100);
+ ctx.box.innerHTML=`<div class="gt-kicker">VISITE GUIDÉE</div><div style="display:flex;align-items:flex-start;gap:8px"><h3 id="guidedTourTitle" tabindex="-1" style="flex:1">${step[1]}</h3><button type="button" class="gt-close" aria-label="Fermer la visite">✕</button></div><p>${step[2]}</p><div class="gt-detail">${step[3]}</div>${!ctx.el?'<p>Ce repère n’est pas affiché avec la vue ou les options actuelles.</p>':''}<div class="gt-progress" aria-hidden="true"><span style="width:${pct}%"></span></div><div class="gt-meta"><span>Étape ${ctx.index+1} sur ${steps.length}</span><span aria-hidden="true">${pct}%</span></div><div class="gt-actions"><button type="button" class="gt-back" ${ctx.index===0?"disabled":""}>Retour</button><button type="button" class="gt-main">${ctx.index===steps.length-1?"Terminer":"Suivant"}</button><button type="button" class="gt-skip">Quitter</button></div>`;
+ ctx.box.querySelector(".gt-main").onclick=()=>{if(ctx.index>=steps.length-1)finishTours(true,true);else{ctx.index++;tourRender(ctx);}};
+ ctx.box.querySelector(".gt-back").onclick=()=>{if(ctx.index>0){ctx.index--;tourRender(ctx);}};
+ for(const btn of ctx.box.querySelectorAll(".gt-close,.gt-skip"))btn.onclick=()=>finishTours(true,true);
+ if(!ctx.box.open)ctx.box.showModal();
+ ctx.box.scrollTop=0;ctx.box.querySelector("h3").focus({preventScroll:true});
+ ctx.el?.scrollIntoView({behavior:"instant",block:"center",inline:"nearest"});
+ tourPosition(ctx);requestAnimationFrame(()=>tourPosition(ctx));
 }
-function next(){clear();if(i<steps.length-1){i++;render()}else finish()}
-function back(){clear();if(i>0)i--;render()}
-function finish(){clear();localStorage.setItem(key,"1");i=0}
-window.startGuidedTour=()=>{i=0;render()};
-window.addEventListener("resize",()=>{if(box&&spot&&steps[i])position(target(steps[i]))});
-window.addEventListener("load",()=>{
- setTimeout(()=>{
-  if(window.__pendingGuidedTour&&localStorage.getItem(key)!=="1"){
-   const wait=()=>{if(document.getElementById("hydraInvitationOverlay"))setTimeout(wait,300);else{window.__pendingGuidedTour=false;render()}};
-   wait();
-  }
- },500);
-});
+function launchTour(manual){
+ if(!authorized||activeTour||document.getElementById("hydraInvitationOverlay")||document.querySelector("dialog[open]"))return;
+ stopWatching();window.__pendingGuidedTour=false;
+ const box=document.createElement("dialog"),spot=document.createElement("div");
+ box.id="guidedTourBox";box.setAttribute("aria-labelledby","guidedTourTitle");spot.id="guidedTourSpot";spot.hidden=true;spot.setAttribute("aria-hidden","true");
+ box.addEventListener("cancel",e=>{e.preventDefault();finishTours(true,true);});
+ box.addEventListener("keydown",e=>{
+  if(e.key!=="Tab")return;const list=[...box.querySelectorAll("button:not([disabled])")];
+  if(!list.length)return;const at=list.indexOf(document.activeElement);
+  if(at<0||(!e.shiftKey&&at===list.length-1)||(e.shiftKey&&at===0)){e.preventDefault();list[e.shiftKey?list.length-1:0].focus();}
+ });
+ const ctx={box,spot,manual,index:0,view:selectedView(),opener:document.activeElement,y:scrollY,el:null};activeTour=ctx;
+ document.body.append(spot,box);document.body.classList.add("guided-tour-active");tourRender(ctx);
+}
+function queueTour(){
+ if(!window.__pendingGuidedTour||!authorized||seenTour()){stopWatching();window.__pendingGuidedTour=false;return;}
+ if(!document.getElementById("hydraInvitationOverlay")){launchTour(false);return;}
+ if(!tourObserver){tourObserver=new MutationObserver(queueTour);tourObserver.observe(document.body,{childList:true});}
+}
+window.startGuidedTour=()=>launchTour(true);
+window.__dismissListTour=()=>finishTours(false,false);
+window.__queueListTour=queueTour;
+if(window.__pendingGuidedTour)queueTour();
+window.addEventListener("resize",()=>{if(activeTour)tourPosition(activeTour);});
 })();
 </script><script id="site-max-polish-js">
 (()=>{'use strict';
@@ -2111,7 +2128,7 @@ ready(()=>{
   // Keep the active app tab visible on narrow screens.
   const obs=new MutationObserver(()=>{
     const active=document.querySelector('.app-tab.is-active');
-    if(active&&innerWidth<701)active.scrollIntoView({block:'nearest',inline:'center'});
+    if(active&&innerWidth<701&&!document.getElementById('guidedTourBox')?.open)active.scrollIntoView({block:'nearest',inline:'center'});
   });
   obs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 });
