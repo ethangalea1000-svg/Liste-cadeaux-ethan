@@ -1975,4 +1975,72 @@ function closeWin(name){const w=document.querySelector('[data-vm-window="'+name+
 @media(max-width:700px){body.hydra-vm-native .vm-window[data-vm-window="__section"]{left:6px!important;min-width:0;width:calc(100vw - 12px)!important}}
 @media(max-width:400px){.vm-desktop-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:min(288px,calc(100vw - 24px));gap:7px}.vm-desktop-grid .vm-icon .ico{width:42px;height:42px}}
 </style>
+<style>
+#hydraFinale{box-sizing:border-box;width:min(100%,1200px);max-width:100%;max-height:100dvh;border:1px solid #39615f;border-radius:18px;padding:0;background:#07141a;color:#f0f9f8;font:17px/1.55 system-ui,sans-serif;box-shadow:0 16px 80px #000b;overflow:auto}#hydraFinale::backdrop{background:#02070bee}#hydraFinale:fullscreen{width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0}#hydraFinale *{box-sizing:border-box}#hydraFinale button,#hydraFinale select{color:#eaf8f5;background:#102833;border:1px solid #48737b;border-radius:8px;min-height:44px;padding:8px 12px;font:600 .92rem system-ui,sans-serif;cursor:pointer}#hydraFinale button.hf-main{color:#061f25;background:#b1eee0;border-color:#b1eee0}#hydraFinale button:disabled{opacity:.42;cursor:default}#hydraFinale [hidden]{display:none!important}#hydraFinale :focus-visible{outline:3px solid #c1fff0;outline-offset:3px}.hf-wrap{min-height:min(700px,100dvh);display:flex;flex-direction:column;background:radial-gradient(ellipse at 76% 0%,#194648,transparent 56%),#07141a}.hf-top,.hf-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px clamp(16px,4vw,48px)}.hf-top{border-bottom:1px solid #2d5157}.hf-top p,.hf-kicker{color:#a9e6dc;font:700 .8rem system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin:0}.hf-tools,.hf-navgroup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hf-scene{flex:1;display:grid;align-content:center;padding:clamp(28px,7vh,96px) clamp(16px,7vw,100px);min-height:350px}.hf-scene h2{max-width:22ch;font:800 clamp(2rem,6vw,5rem)/1.03 system-ui,sans-serif;letter-spacing:-.045em;color:#fff;margin:10px 0 18px;overflow-wrap:anywhere}.hf-story{white-space:pre-wrap;max-width:73ch;color:#e1f3ef;font-size:clamp(1rem,2.3vw,1.65rem);line-height:1.55;overflow-wrap:anywhere;margin:0}.hf-scene[data-style="archive"] h2{font-size:clamp(1.65rem,4vw,3.5rem)}.hf-scene[data-style="archive"] .hf-story{font-size:clamp(1rem,1.7vw,1.4rem)}.hf-nav{border-top:1px solid #2d5157;margin-top:auto}.hf-nav progress{display:block;flex:1;min-width:65px;height:9px;accent-color:#95e1d3}.hf-scene .hf-main{justify-self:start;margin-top:24px}.hf-scene.hf-in{animation:hf-enter .25s ease-out both}@keyframes hf-enter{from{opacity:.38;transform:translateY(7px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.hf-scene.hf-in{animation:none}}@media(max-width:540px){#hydraFinale{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}.hf-top,.hf-nav{padding:10px 12px}.hf-scene{min-height:270px}.hf-navgroup{width:100%;justify-content:space-between}.hf-navgroup select{width:100%}.hf-top p{font-size:.68rem}}
+</style>
+<script id="hydra-finale-projector">
+(()=>{
+ 'use strict';
+ const app=document.getElementById('app'); if(!app||typeof adminCode==='undefined')return;
+ const logged=()=>!!adminCode&&!app.classList.contains('hidden');
+ const fromJSON=x=>{if(typeof x!=='string')return x;try{return JSON.parse(x)}catch{return null}};
+ const asText=x=>typeof x==='string'?x.trim():'';
+ const make=(t,c,text)=>{const e=document.createElement(t);if(c)e.className=c;if(text)e.textContent=text;return e};
+ const add=(p,...xs)=>{p.append(...xs);return p};
+ const btn=(text,fn,c)=>{const e=make('button',c,text);e.type='button';e.addEventListener('click',fn);return e};
+ function getScenes(){
+  const source=cfg?.murder_party, truth=fromJSON(source?.story_truth), end=fromJSON(source?.end_documents);
+  if(!Array.isArray(truth?.truth_steps)||!truth.truth_steps.some(asText))return [];
+  const scenes=[]; const push=(k,title,text,kind)=>{text=asText(text);if(text)scenes.push({k,title,text,kind})};
+  push('Prologue','Le point de départ',truth.public_summary||source?.story_public?.summary);
+  truth.truth_steps.forEach((text,i)=>push('Reconstitution','Séquence '+String(i+1).padStart(2,'0'),text));
+  const roles=[['Responsable principal','primary_responsible'],['Agent opérationnel','operational_agent'],['Facilitateur involontaire','unwitting_facilitator'],['Identité de la victime','victim_identity']];
+  const recap=roles.flatMap(([label,key])=>asText(truth[key])?[label+' : '+asText(truth[key])]:[]).join('\n');
+  push('Révélation','Qui a fait quoi ?',recap);
+  push('Conclusion','La vérité sur HYDRA',truth.final_conclusion);
+  if(Array.isArray(end))end.forEach((p,i)=>push('Document '+String(i+1).padStart(2,'0'),asText(p?.title)||'Pièce finale',p?.text,'archive'));
+  return scenes;
+ }
+ let dlg=null, opener=null, scenes=[], i=-1, scene, kicker, title, story, begin, previous, next, nav, progress, number, jump, full, timer;
+ const reset=()=>{clearTimeout(timer);i=-1;scenes=[];story.textContent='';jump.replaceChildren();nav.hidden=true;};
+ function paint(){
+  if(!logged()){dlg?.close();return;}
+  const s=scenes[i];kicker.textContent=s?s.k:'Projection · Écran d’attente';title.textContent=s?s.title:'HYDRA';story.textContent=s?s.text:'Attends la fin de l’enquête, puis lance la révélation.';
+  scene.dataset.style=s?.kind||'';begin.hidden=i>=0;nav.hidden=i<0;
+  previous.disabled=i<=0;next.disabled=i>=scenes.length-1;progress.max=scenes.length||1;progress.value=i+1;
+  number.textContent=i>=0?(i+1)+' / '+scenes.length:'';jump.value=String(i);
+  scene.scrollTop=0;dlg.scrollTop=0;scene.classList.remove('hf-in');clearTimeout(timer);timer=setTimeout(()=>scene?.classList.add('hf-in'),10);
+ }
+ const go=pos=>{if(pos>=0&&pos<scenes.length){i=pos;paint();}};
+ const restart=()=>{i=-1;paint();begin.focus();};
+ function build(){
+  dlg=make('dialog');dlg.id='hydraFinale';dlg.setAttribute('aria-labelledby','hydraFinaleTitle');
+  full=btn('Plein écran',async()=>{try{if(document.fullscreenElement===dlg)await document.exitFullscreen();else if(dlg.requestFullscreen)await dlg.requestFullscreen();}catch{full.textContent='Plein écran indisponible';}});
+  full.hidden=!dlg.requestFullscreen||!document.fullscreenEnabled;
+  document.addEventListener('fullscreenchange',()=>{if(!full.hidden)full.textContent=document.fullscreenElement===dlg?'Quitter le plein écran':'Plein écran';});
+  const close=btn('Fermer',()=>dlg.close());
+  const mast=add(make('div','hf-top'),make('p','','HYDRA / FINAL'),add(make('div','hf-tools'),full,close));
+  kicker=make('p','hf-kicker');title=make('h2');title.id='hydraFinaleTitle';story=make('p','hf-story');
+  begin=btn('Lancer la révélation',()=>{go(0);next.focus()},'hf-main');
+  scene=add(make('section','hf-scene'),kicker,title,story,begin);scene.setAttribute('aria-live','polite');
+  previous=btn('← Précédent',()=>go(i-1));next=btn('Suivant →',()=>go(i+1),'hf-main');
+  jump=make('select');jump.setAttribute('aria-label','Aller à un chapitre');jump.addEventListener('change',()=>go(Number(jump.value)));
+  progress=make('progress');progress.setAttribute('aria-label','Progression de la révélation');number=make('span');
+  nav=add(make('div','hf-nav'),progress,number,add(make('div','hf-navgroup'),previous,next,btn('Écran d’attente',restart),jump));
+  add(dlg,add(make('div','hf-wrap'),mast,scene,nav));document.body.append(dlg);
+  dlg.addEventListener('keydown',e=>{if(e.target===jump||i<0||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(i+(e.key==='ArrowRight'?1:-1));}});
+  dlg.addEventListener('close',()=>{if(document.fullscreenElement===dlg)document.exitFullscreen().catch(()=>{});reset();opener?.focus();});
+  document.getElementById('logoutBtn')?.addEventListener('click',()=>{if(dlg.open)dlg.close();});
+ }
+ function open(ev){
+  if(!logged())return;
+  scenes=getScenes();if(!scenes.length){if(typeof toast==='function')toast('Le dossier de révélation n’est pas chargé. Actualise le poste HYDRA, puis réessaie.');return;}
+  opener=ev.currentTarget;i=-1;if(!dlg)build();
+  jump.replaceChildren(...scenes.map((s,id)=>{const o=make('option','',(id+1)+' · '+s.title);o.value=String(id);return o}));
+  paint();if(!dlg.open)dlg.showModal();begin.focus();
+ }
+ const launch=app.querySelector('.os-launch');if(launch)launch.prepend(btn('Final · Projection',open,'btn primary'));
+ const tasks=document.querySelector('.vm-taskbar');if(tasks){const b=btn('🎬',open,'vm-task-btn');b.title='Final · Projection';b.setAttribute('aria-label','Final · Projection');const exit=tasks.querySelector('#vmExit');tasks.insertBefore(b,exit||null);}
+})();
+</script>
 </body>
